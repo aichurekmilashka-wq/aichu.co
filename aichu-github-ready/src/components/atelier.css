@@ -145,6 +145,19 @@ html:has(.aichu-night) { --atelier-background:#08132b }
   background:var(--atelier-background) url("../assets/atelier/night-wallpaper.jpg") center / contain no-repeat;
   aspect-ratio:16 / 9;
 }
+@media (min-width:861px) {
+  /* Use the same intrinsic grid sizing as the daytime portrait. */
+  .aichu-night .desktop-surface { aspect-ratio:auto; }
+  .aichu-night .desktop-surface::before {
+    content:"";
+    grid-area:1 / 1 / 2 / -1;
+    align-self:end;
+    width:var(--portrait-width);
+    aspect-ratio:16 / 9;
+    visibility:hidden;
+    pointer-events:none;
+  }
+}
 .aichu-night .desk-shortcut,.aichu-night > footer { color:#f0f4ff }
 .aichu-night .desk-shortcut span { text-shadow:0 1px 3px #041027,0 0 7px #041027 }
 .aichu-night .atelier :focus-visible { outline-color:#b9dafb }
