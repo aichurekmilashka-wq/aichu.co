@@ -4,7 +4,7 @@ import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaCo
 import LiquidNavbar from "@/components/ui/liquid-glass-navbar"
 import SocialTooltip from "@/components/ui/social-media"
 import { ApplicationRequestError, createApplicationEmail, normalizeApplicationPhone, sendApplicationRequest } from "./lib/application"
-import { Home, Layers, Mail, Phone, MessageCircle, Send, Instagram, AtSign, Sun, Moon, Globe2 } from "lucide-react"
+import { Home, Mail, Phone, MessageCircle, Send, Instagram, AtSign, Sun, Moon, Globe2 } from "lucide-react"
 
 const translations: Record<string, [string, string]> = {"Портфолио":["Portfolio","Портфолио"]}
 
@@ -206,16 +206,6 @@ export default function App() {
     }
   }, [])
   const rezText = (ru: string, en: string, ky: string) => language === "ru" ? ru : language === "en" ? en : ky
-  const [section, setSection] = useState(0)
-  useEffect(() => {
-    const update = () => {
-      const portfolio = document.getElementById("portfolio")
-      setSection(portfolio && portfolio.getBoundingClientRect().top < window.innerHeight * 0.6 ? 1 : 0)
-    }
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    return () => window.removeEventListener("scroll", update)
-  }, [])
   return (
     <main id="top" className={`atelier-page min-h-screen text-[#F4EAF0] ${theme === "light" ? "aichu-light" : ""}`}>
       <style>{`
@@ -242,11 +232,8 @@ export default function App() {
             compact={true}
             tone="light"
             sound={false}
-            active={section}
-            onChange={setSection}
             items={[
               { label: language === "ru" ? "Главная" : language === "ky" ? "Башкы бет" : "Home", href: "#top", icon: <Home size={18} strokeWidth={1.8} />, fx: "glow" },
-              { label: tr("Портфолио"), href: "#portfolio", icon: <Layers size={18} strokeWidth={1.8} />, fx: "plane" },
             ]}
             endContent={
               <>
