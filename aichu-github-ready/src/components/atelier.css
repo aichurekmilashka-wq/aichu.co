@@ -9,7 +9,9 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   position:relative;
   isolation:isolate;
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(140px,38%);
+  --portrait-width:min(100%, 135svh);
+  /* The seated figure occupies the left half of the desktop photograph. */
+  grid-template-columns:calc(var(--portrait-width) / 2) clamp(138px,14vw,200px) minmax(0,1fr);
   align-items:center;
   gap:clamp(1rem, 2.5vw, 3rem);
   min-height:clamp(420px, 58svh, 720px);
@@ -19,7 +21,7 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   overflow:hidden;
 }
 .project-kind { font-family:"IBM Plex Mono",ui-monospace,monospace }
-.atelier-portrait { grid-area:1 / 1 / 2 / -1; align-self:end; display:block; width:min(100%, 135svh); height:auto; pointer-events:none }
+.atelier-portrait { grid-area:1 / 1 / 2 / -1; align-self:end; display:block; width:var(--portrait-width); height:auto; pointer-events:none }
 .desktop-projects { position:relative; grid-area:1 / 2; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.5rem,1.3vw,1.8rem) }
 .desktop-file { justify-self:center; width:clamp(138px,14vw,200px); aspect-ratio:.8; min-width:0 }
 .desktop-file:first-child { transform:translateX(12%) perspective(620px) rotateY(-16deg) rotateX(7deg) rotateZ(5deg) scale(.86) }
@@ -62,6 +64,7 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
     padding:.3rem 0;
   }
   .desktop-file { width:clamp(86px,26vw,114px) }
+  .desktop-file .ffl-rig { transform:scale(.5) }
   .desktop-file:first-child { transform:perspective(620px) rotateY(-16deg) rotateZ(5deg) scale(.86) }
   .desktop-file:nth-child(2) { transform:perspective(620px) rotateY(10deg) rotateZ(-5deg) }
   .atelier-portrait {
