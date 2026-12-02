@@ -157,3 +157,13 @@ html:has(.aichu-night) { --atelier-background:#08132b }
     background:url("../assets/atelier/night-wallpaper.jpg") right center / cover no-repeat;
   }
 }
+
+/* Match the visible height of the landscape computer artwork to project folders. */
+@media (min-width:861px) {
+  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-width:clamp(180px,18vw,256px); --item-height:calc(var(--item-width) * 2 / 3 + 24px) }
+  [data-desk-id="computer"] .desk-glyph { width:100%; height:auto; aspect-ratio:3 / 2; object-fit:contain }
+}
+@media (max-width:860px) {
+  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-width:clamp(108px,32vw,145px); --item-height:calc(var(--item-width) * 2 / 3 + 24px) }
+  [data-desk-id="computer"] .desk-glyph { width:100%; height:auto; aspect-ratio:3 / 2; object-fit:contain }
+}
