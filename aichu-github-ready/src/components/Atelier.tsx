@@ -1,6 +1,7 @@
+import AtelierPortrait from "./AtelierPortrait"
 import FrostedFolderLookbook from "@/components/ui/frosted-folder-lookbook"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { ExternalLink, Monitor, X } from "lucide-react"
+import { ExternalLink, X } from "lucide-react"
 import salmon from "@/assets/atelier/masaka-0.webp"
 import tuna from "@/assets/atelier/masaka-1.webp"
 import shrimp from "@/assets/atelier/masaka-2.webp"
@@ -11,10 +12,9 @@ import "./atelier.css"
 
 type Props = {
   text: (ru: string, en: string, ky: string) => string
-  onRequest: () => void
 }
 
-export function Atelier({ text, onRequest }: Props) {
+export function Atelier({ text }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [photo, setPhoto] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -57,17 +57,9 @@ export function Atelier({ text, onRequest }: Props) {
     <section className="atelier" id="about" aria-label={text("Рабочий стол ателье", "Atelier desktop", "Ательенин иш тактасы")}>
       <div className="monitor-case">
         <div className="crt">
-          <div className="desktop-bar">
-            <span><Monitor size={16} aria-hidden="true" /> AICHU</span>
-            <span>{text("Рабочий стол", "Desktop", "Иш тактасы")}</span>
-          </div>
           <div className="desktop-surface">
-            <div className="desktop-intro">
-              <p>{text("Диджитал-ателье", "Digital atelier", "Дижитал ателье")}</p>
-              <h1>{text("У продукта", "Your product", "Продукттун")}<br/>{text("есть сюжет.", "has a story.", "окуясы бар.")}</h1>
-              <p>{text("Создаю развлекательные сериалы для брендов. Продукт становится частью истории, за которой хочется следить.", "I create entertainment series for brands, turning products into part of a story worth following.", "Бренддер үчүн кызыктуу сериалдарды жаратып, продуктту көрүүчү улантып көргүсү келген окуянын бөлүгүнө айлантам.")}</p>
-              <button type="button" className="atelier-request" onClick={onRequest}>{text("Обсудить сериал", "Discuss a series", "Сериал тууралуу сүйлөшүү")}</button>
-            </div>
+            <h1 className="sr-only">{text("Диджитал-ателье AICHU", "AICHU digital atelier", "AICHU дижитал ательеси")}</h1>
+            <AtelierPortrait />
             <div id="portfolio" className="desktop-projects" role="group" aria-label={text("Папки проектов", "Project folders", "Долбоор папкалары")}>
               {projects.map((item, index) => (
                 <button key={item.name} type="button" className="desktop-file" style={{ "--folder-color": item.tint } as CSSProperties}
@@ -79,9 +71,8 @@ export function Atelier({ text, onRequest }: Props) {
               ))}
             </div>
           </div>
-          <div className="desktop-status"><span>{text("Портфолио", "Portfolio", "Портфолио")}</span><span>{text("2 проекта", "2 projects", "2 долбоор")}</span></div>
         </div>
-        <div className="bezel" aria-hidden="true"><b>aichu</b><i/></div>
+        <div className="bezel" aria-hidden="true"><i/></div>
       </div>
       <dialog ref={dialog} className="project-window" aria-labelledby="window-name" onClose={() => { setSelected(null); setPhoto(null) }}
         onClick={event => { if (event.target === dialog.current) dialog.current.close() }}>

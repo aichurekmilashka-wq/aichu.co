@@ -336,7 +336,7 @@ export default function App() {
           />
         </div>
       </header>
-      <Atelier text={rezText} onRequest={openApplication} />
+      <Atelier text={rezText} />
       <dialog ref={applicationDialogRef} aria-labelledby="application-heading" onClick={(event) => { if (event.target === applicationDialogRef.current) applicationDialogRef.current?.close() }} className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#FDC21E]/30 bg-[#07142D] p-0 text-[#F4EAF0] shadow-2xl backdrop:bg-[#07142D]/75">
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => applicationDialogRef.current?.close()} aria-label={rezText("Закрыть", "Close", "Жабуу")} className="absolute right-5 top-4 rounded-lg px-2 py-1 text-2xl text-[#F4EAF0]/70 hover:text-[#FDC21E]">×</button>
@@ -424,8 +424,6 @@ export default function App() {
       <footer id="contacts" className="mt-8 scroll-mt-28 border-t border-[#F4EAF0]/15 px-6 py-10 md:mt-12 md:px-12">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 text-sm md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-6">
           <div className="text-center md:text-left">
-            <p className="font-medium">aichuuu.co <span className="text-[#FDC21E]">/</span> {rezText("Диджитал-ателье", "Digital Atelier", "Дижитал ателье")}</p>
-            <p className="mt-2 text-[#F4EAF0]/55">© {new Date().getFullYear()} aichuuu.co</p>
             {isAnalyticsConfigured() && <button type="button" onClick={openCookieSettings} className="mt-2 text-xs text-[#F4EAF0]/60 underline underline-offset-4 hover:text-[#FDC21E]">{language === "ru" ? "Настройки cookie" : language === "ky" ? "Cookie жөндөөлөрү" : "Cookie preferences"}</button>}
           </div>
           <div className="flex justify-center">
@@ -437,9 +435,7 @@ export default function App() {
               { icon: "phone", ariaLabel: language === "ru" ? "Телефон" : language === "ky" ? "Телефон" : "Phone", tooltip: "+996 503 030 997", href: "tel:+996503030997" },
             ]} />
           </div>
-          <nav aria-label={language === "ru" ? "Навигация по странице" : language === "ky" ? "Барактын навигациясы" : "Page navigation"} className="flex justify-center text-[#F4EAF0]/70 md:justify-end">
-            <a href="#top" className="transition-colors hover:text-[#FDC21E]">{language === "ru" ? "Наверх ↑" : language === "ky" ? "Жогору ↑" : "Back to top ↑"}</a>
-          </nav>
+
         </div>
       </footer>
       {isAnalyticsConfigured() && analyticsConsent === null && (

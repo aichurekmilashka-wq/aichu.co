@@ -87,7 +87,7 @@ try {
           await page.keyboard.press("Escape")
           await open.waitFor()
         }
-        await page.getByRole("button", { name: "Обсудить сериал", exact: true }).click()
+        await page.getByRole("button", { name: "Открыть анкету", exact: true }).click()
         await page.getByLabel("Ваше имя", { exact: true }).fill("QA demo")
         await page.getByLabel("Количество человек в организации", { exact: true }).fill("10")
         await page.getByLabel("Номер телефона", { exact: true }).fill("abcdefg")
