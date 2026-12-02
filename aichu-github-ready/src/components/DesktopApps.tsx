@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { Monitor, Trash2, Gamepad2, NotebookPen, Folder, RotateCcw, X, type LucideIcon } from "lucide-react"
 import { DeskItem, readDeskValue, saveDeskValue } from "./DeskItem"
+import computerIcon from "@/assets/atelier/computer-icon.webp"
 
 type Translate = (ru: string, en: string, ky: string) => string
 const apps = [
@@ -67,7 +68,7 @@ export function DesktopApps({ text, projects, removed, restore, launch }: {
   return <>
     <div className="desk-apps">{apps.map(app => <DeskItem key={app.id} id={app.id} className="desk-app-slot">
       <button type="button" className="desk-shortcut" aria-haspopup="dialog" onClick={() => setActive(app)}>
-        <GlassIcon {...app}/><span>{text(app.label[0], app.label[1], app.label[2])}</span>
+        {app.id === "computer" ? <img className="desk-glyph" src={computerIcon} alt="" draggable={false}/> : <GlassIcon {...app}/> }<span>{text(app.label[0], app.label[1], app.label[2])}</span>
       </button>
     </DeskItem>)}</div>
     <dialog ref={dialog} className="desk-window" aria-labelledby="desk-title" onClose={() => setActive(null)}
