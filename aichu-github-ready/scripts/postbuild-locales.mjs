@@ -6,21 +6,21 @@ const origin = (process.env.SITE_ORIGIN || "https://aichuuu.com").replace(/\/$/,
 const verification = (process.env.GOOGLE_SITE_VERIFICATION || "").trim()
 const pages = {
   ru: {
-    title: "Аналитика продаж и CRM | aichuuu.co",
-    description: "aichuuu.co — Digital Intelligence Studio. Исследуем CRM, аналитику продаж, прибыль, воронку и автоматизацию бизнеса. Концепции и прототипы B2B SaaS.",
-    ogDescription: "CRM, анализ продаж, прибыль и автоматизация. Некоммерческий технологический проект aichuuu.co.",
+    title: "Диджитал-ателье | AICHU",
+    description: "Создаю сайты, видео и презентации для бизнеса. Помогаю найти идею, подачу и формат под вашу задачу.",
+    ogDescription: "Создаю сайты, видео и презентации для бизнеса. Помогаю найти идею, подачу и формат под вашу задачу.",
     locale: "ru_RU",
   },
   en: {
-    title: "Sales Analytics & CRM | aichuuu.co",
-    description: "aichuuu.co is a Digital Intelligence Studio exploring CRM, sales analytics, profitability, sales funnels and business automation through B2B SaaS concepts and prototypes.",
-    ogDescription: "Exploring sales intelligence, CRM and automation. B2B SaaS concepts and prototypes by aichuuu.co.",
+    title: "Digital Atelier | AICHU",
+    description: "I create websites, videos and presentations for businesses. I help find the right idea, story and format for your project.",
+    ogDescription: "I create websites, videos and presentations for businesses. I help find the right idea, story and format for your project.",
     locale: "en_US",
   },
   ky: {
-    title: "Сатууну талдоо жана CRM | aichuuu.co",
-    description: "aichuuu.co — Digital Intelligence Studio. CRM, сатуу аналитикасы, пайда, сатуу воронкасы жана бизнести автоматташтыруу боюнча B2B SaaS концепциялары жана прототиптери.",
-    ogDescription: "Сатуу аналитикасы, CRM жана автоматташтыруу боюнча изилдөөлөр жана B2B SaaS прототиптери.",
+    title: "Дижитал ателье | AICHU",
+    description: "Бизнес үчүн сайттарды, видеолорду жана презентацияларды жасайм. Максатыңызга ылайык идеяны, баяндоо ыкмасын жана форматты табууга жардам берем.",
+    ogDescription: "Бизнес үчүн сайттарды, видеолорду жана презентацияларды жасайм. Максатыңызга ылайык идеяны, баяндоо ыкмасын жана форматты табууга жардам берем.",
     locale: "ky_KG",
   },
 }

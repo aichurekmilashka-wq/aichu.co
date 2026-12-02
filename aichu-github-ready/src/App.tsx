@@ -256,7 +256,7 @@ export default function App() {
   }, [])
   return (
     <main id="top" className={`min-h-screen bg-[#07142D] text-[#F4EAF0] ${theme === "light" ? "aichu-light" : ""}`}>
-      <h1 className="sr-only">{language === "en" ? "aichuuu.co — Digital Intelligence Studio. B2B SaaS products in development." : language === "ky" ? "aichuuu.co — Digital Intelligence Studio. B2B SaaS продукттар иштелип чыгууда." : "aichuuu.co — Digital Intelligence Studio. Разрабатываем B2B SaaS-продукты для аналитики и автоматизации бизнеса."}</h1>
+      <h1 className="sr-only">AICHU · {rezText("Диджитал-ателье", "Digital Atelier", "Дижитал ателье")}</h1>
       <style>{`
         .aichu-light { background:#FFFFFF !important; color:#07142D !important; }
         .aichu-light .bg-\\[\\#07142D\\] { background-color:#FFFFFF !important; }
@@ -391,6 +391,10 @@ export default function App() {
           height="clamp(320px, 58svh, 620px)"
           columns={[]}
         />
+        <div className="mx-auto max-w-[1440px] px-6 pb-8 text-center md:px-12">
+          <p className="text-xl font-medium md:text-2xl">{rezText("Диджитал-ателье", "Digital Atelier", "Дижитал ателье")}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed md:text-base">{rezText("Создаю сайты, видео и презентации для бизнеса. Помогаю найти идею, подачу и формат под вашу задачу.", "I create websites, videos and presentations for businesses. I help find the right idea, story and format for your project.", "Бизнес үчүн сайттарды, видеолорду жана презентацияларды жасайм. Максатыңызга ылайык идеяны, баяндоо ыкмасын жана форматты табууга жардам берем.")}</p>
+        </div>
       </section>
 
       <div id="about" className="relative pt-8 md:pt-12">
@@ -507,7 +511,7 @@ export default function App() {
       <footer id="contacts" className="mt-8 scroll-mt-28 border-t border-[#F4EAF0]/15 px-6 py-10 md:mt-12 md:px-12">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 text-sm md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-6">
           <div className="text-center md:text-left">
-            <p className="font-medium">aichuuu.co <span className="text-[#FDC21E]">/</span> Digital Intelligence Studio</p>
+            <p className="font-medium">aichuuu.co <span className="text-[#FDC21E]">/</span> {rezText("Диджитал-ателье", "Digital Atelier", "Дижитал ателье")}</p>
             <p className="mt-2 text-[#F4EAF0]/55">© {new Date().getFullYear()} aichuuu.co</p>
             {isAnalyticsConfigured() && <button type="button" onClick={openCookieSettings} className="mt-2 text-xs text-[#F4EAF0]/60 underline underline-offset-4 hover:text-[#FDC21E]">{language === "ru" ? "Настройки cookie" : language === "ky" ? "Cookie жөндөөлөрү" : "Cookie preferences"}</button>}
           </div>
