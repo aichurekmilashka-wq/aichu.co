@@ -217,9 +217,9 @@ export default function App() {
     return () => window.removeEventListener("scroll", update)
   }, [])
   return (
-    <main id="top" className={`min-h-screen bg-[#07142D] text-[#F4EAF0] ${theme === "light" ? "aichu-light" : ""}`}>
+    <main id="top" className={`atelier-page min-h-screen text-[#F4EAF0] ${theme === "light" ? "aichu-light" : ""}`}>
       <style>{`
-        .aichu-light { background:#FFFFFF !important; color:#07142D !important; }
+        .aichu-light { color:#07142D !important; }
         .aichu-light .bg-\\[\\#07142D\\] { background-color:#FFFFFF !important; }
         .aichu-light .bg-\\[\\#091932\\], .aichu-light .bg-\\[\\#0B1C3B\\] { background-color:#fff !important; }
         .aichu-light .text-\\[\\#F4EAF0\\], .aichu-light [class*="text-[#F4EAF0]"] { color:#07142D !important; }
@@ -235,7 +235,7 @@ export default function App() {
         .aichu-light article:not([class*="bg-[#F4EAF0]"]) { background-color:#fff !important; }
         .aichu-light [class*="text-[#F4EAF0]/"] { color:rgba(7,20,45,.72) !important; }
       `}</style>
-      <header ref={headerRef} className="sticky top-0 z-40 bg-[#07142D] px-2 py-2 text-[#F4EAF0] sm:px-4 md:px-8 lg:py-3">
+      <header ref={headerRef} className="sticky top-0 z-40 px-2 py-2 text-[#F4EAF0] sm:px-4 md:px-8 lg:py-3">
         <div className="mx-auto flex max-w-[1440px] items-center justify-center">
           <LiquidNavbar
             ariaLabel={rezText("Основная навигация", "Main navigation", "Негизги багыттоо")}
@@ -421,10 +421,10 @@ export default function App() {
           </form>
         </div>
       </dialog>
-      <footer id="contacts" className="mt-8 scroll-mt-28 border-t border-[#F4EAF0]/15 px-6 py-10 md:mt-12 md:px-12">
+      <footer id="contacts" className="mt-8 scroll-mt-28 px-6 py-10 md:mt-12 md:px-12">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 text-sm md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-6">
           <div className="text-center md:text-left">
-            {isAnalyticsConfigured() && <button type="button" onClick={openCookieSettings} className="mt-2 text-xs text-[#F4EAF0]/60 underline underline-offset-4 hover:text-[#FDC21E]">{language === "ru" ? "Настройки cookie" : language === "ky" ? "Cookie жөндөөлөрү" : "Cookie preferences"}</button>}
+            {isAnalyticsConfigured() && <button type="button" onClick={openCookieSettings} className="mt-2 text-xs text-current underline underline-offset-4 hover:text-black">{language === "ru" ? "Настройки cookie" : language === "ky" ? "Cookie жөндөөлөрү" : "Cookie preferences"}</button>}
           </div>
           <div className="flex justify-center">
             <SocialTooltip items={[

@@ -55,24 +55,19 @@ export function Atelier({ text }: Props) {
 
   return (
     <section className="atelier" id="about" aria-label={text("Рабочий стол ателье", "Atelier desktop", "Ательенин иш тактасы")}>
-      <div className="monitor-case">
-        <div className="crt">
-          <div className="desktop-surface">
-            <h1 className="sr-only">{text("Диджитал-ателье AICHU", "AICHU digital atelier", "AICHU дижитал ательеси")}</h1>
-            <AtelierPortrait />
-            <div id="portfolio" className="desktop-projects" role="group" aria-label={text("Папки проектов", "Project folders", "Долбоор папкалары")}>
-              {projects.map((item, index) => (
-                <button key={item.name} type="button" className="desktop-file" style={{ "--folder-color": item.tint } as CSSProperties}
-                  aria-haspopup="dialog" aria-label={text("Открыть папку", "Open folder", "Папканы ачуу") + " — " + item.name}
-                  onClick={() => { setPhoto(null); setSelected(index) }}>
-                  <span className="glass-icon" aria-hidden="true"><i className="folder-back"/><i className="insert-sheet"/><img src={item.sheets[0].image} alt=""/><i className="folder-front"/></span>
-                  <span className="filename">{item.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+      <div className="desktop-surface">
+        <h1 className="sr-only">{text("Диджитал-ателье AICHU", "AICHU digital atelier", "AICHU дижитал ательеси")}</h1>
+        <AtelierPortrait />
+        <div id="portfolio" className="desktop-projects" role="group" aria-label={text("Папки проектов", "Project folders", "Долбоор папкалары")}>
+          {projects.map((item, index) => (
+            <button key={item.name} type="button" className="desktop-file" style={{ "--folder-color": item.tint } as CSSProperties}
+              aria-haspopup="dialog" aria-label={text("Открыть папку", "Open folder", "Папканы ачуу") + " — " + item.name}
+              onClick={() => { setPhoto(null); setSelected(index) }}>
+              <span className="glass-icon" aria-hidden="true"><i className="folder-back"/><i className="insert-sheet"/><img src={item.sheets[0].image} alt=""/><i className="folder-front"/></span>
+              <span className="filename">{item.name}</span>
+            </button>
+          ))}
         </div>
-        <div className="bezel" aria-hidden="true"><i/></div>
       </div>
       <dialog ref={dialog} className="project-window" aria-labelledby="window-name" onClose={() => { setSelected(null); setPhoto(null) }}
         onClick={event => { if (event.target === dialog.current) dialog.current.close() }}>

@@ -1,6 +1,9 @@
-.atelier { max-width:108rem; margin:auto; padding:clamp(.65rem,2.4vw,2.7rem); font:normal 1rem/1.5 Inter,Arial,sans-serif; scroll-margin-top:5rem }
-.monitor-case { background:linear-gradient(135deg,#d9d7c9,#aeaca3 42%,#c5c2b5 76%,#999991); border:2px solid #c7c6ba; border-radius:clamp(20px,3vw,48px); padding:clamp(12px,2.2vw,35px) clamp(12px,2.4vw,40px) 0; box-shadow:inset 2px 3px 4px #fff9,inset -4px -5px 5px #69695f,0 16px 40px #0005 }
-.crt { border:clamp(5px,.8vw,13px) solid #242724; border-top-color:#141715; border-radius:clamp(10px,2vw,32px); overflow:hidden; background:#000; color:#f4f3e5; box-shadow:0 2px 2px #ffffffe0,0 -3px 6px #4e5048 }
+html:has(.atelier-page), .atelier-page, .atelier-page > header {
+  background-color:var(--atelier-background);
+}
+:root { --atelier-background:#e5e5e5 }
+.atelier-page > footer { color:#354044 }
+.atelier { margin:0; font:normal 1rem/1.5 Inter,Arial,sans-serif; scroll-margin-top:5rem }
 .window-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; font:500 .875rem/1.3 "IBM Plex Mono",ui-monospace,monospace }
 .desktop-surface {
   position:relative;
@@ -12,10 +15,9 @@
   min-height:clamp(420px, 58svh, 720px);
   padding:clamp(1.5rem, 3vw, 3.5rem);
   color:#23262a;
-  background:#e5e5e5;
+  background:var(--atelier-background);
   overflow:hidden;
 }
-.desktop-surface::after { content:""; pointer-events:none; position:absolute; z-index:2; inset:0; background:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 3px) }
 .filename,.project-kind { font-family:"IBM Plex Mono",ui-monospace,monospace }
 .atelier-portrait { position:absolute; bottom:0; left:0; width:min(100%, 135svh); height:auto; pointer-events:none }
 .desktop-projects { position:relative; grid-column:2; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.5rem,1.3vw,1.8rem) }
@@ -31,8 +33,6 @@
 .filename { font-size:clamp(1rem,1.8vw,1.45rem); letter-spacing:-.04em; padding:0 .5rem; border:1px solid transparent }
 .desktop-file:is(:hover,:focus-visible) .filename { color:#fff; background:#313931; border-color:#aab8a3 }
 .desktop-file:is(:hover,:focus-visible) img { transform:translateY(-7%) rotate(5deg) }
-.bezel { min-height:1.55rem; display:flex; align-items:center; justify-content:flex-end; padding:.35rem 1rem .5rem; color:#51564d }
-.bezel i { width:32px; height:6px; border-radius:3px; background:repeating-linear-gradient(90deg,#676b60 0 2px,transparent 2px 4px) }
 .project-window { position:fixed; inset:0; margin:auto; padding:0; width:min(90vw,850px); max-height:90dvh; overflow:auto; background:#212623f2; color:#f4f5ef; border:1px solid #adb3a6; border-radius:9px; box-shadow:0 20px 70px #000a; backdrop-filter:blur(16px) }
 .project-window::backdrop { background:#000b; backdrop-filter:blur(3px) }
 .window-title { position:sticky; top:0; z-index:2; padding:.35rem .6rem .35rem 1rem; color:#161d17; background:#cbd0c2 }
@@ -46,7 +46,8 @@
 .media-list img { width:28px; height:28px; object-fit:contain }
 .project-photo { margin-top:1rem }.project-photo img,.window-body video { max-height:55vh; width:100%; object-fit:contain; background:#cdcec7 }
 @media(max-width:860px) {
-  .desktop-surface { min-height:clamp(390px,66svh,700px); grid-template-columns:minmax(0,1fr) minmax(80px,32%); gap:.5rem; padding:1rem .7rem; background:#fff }
+  :root { --atelier-background:#fff }
+  .desktop-surface { min-height:clamp(390px,66svh,700px); grid-template-columns:minmax(0,1fr) minmax(80px,32%); gap:.5rem; padding:1rem .7rem }
   .atelier-portrait { width:min(66%, 36svh); height:auto }
   .desktop-projects { justify-self:center; width:100%; align-self:center; gap:1.3rem }
   .glass-icon { width:clamp(73px,22vw,115px) }
