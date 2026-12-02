@@ -67,12 +67,6 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desktop-file .ffl-rig { transform:scale(.5) }
   .desktop-file:first-child { transform:perspective(620px) rotateY(-16deg) rotateZ(5deg) scale(.86) }
   .desktop-file:nth-child(2) { transform:perspective(620px) rotateY(10deg) rotateZ(-5deg) }
-  .atelier-portrait {
-    grid-area:2 / 1;
-    justify-self:center;
-    width:min(100%, clamp(170px, calc(56.25svh - 8rem), 540px));
-    aspect-ratio:9 / 16;
-  }
   .project-window { width:100%; max-height:100dvh; --lookbook-height:clamp(320px,min(153vw,83svh),850px) }
 }
 

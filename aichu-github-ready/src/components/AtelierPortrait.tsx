@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from "react"
 import desktop from "@/assets/atelier/desktop-wallpaper.webp"
-import mobile from "@/assets/atelier/mobile-wallpaper.webp"
 
 const smallScreen = window.matchMedia("(max-width: 860px)")
 function watchSize(update: () => void) {
@@ -8,21 +7,17 @@ function watchSize(update: () => void) {
   return () => smallScreen.removeEventListener("change", update)
 }
 
-// The paths follow the inside edges of the eyelids in each original portrait.
-const portraits = {
-  desktop: {
-    image: desktop, width: 1920, height: 1080, center: [550, 460], travel: 3.4,
-    eyes: "M503 468 Q519 462 535 472 Q516 481 503 468Z M573 459 Q577 450 593 444 Q592 455 573 459Z",
-  },
-  mobile: {
-    image: mobile, width: 720, height: 1280, center: [366, 332], travel: 5.2,
-    eyes: "M298 345 Q322 335 344 350 Q318 365 298 345Z M400 333 Q406 315 431 308 Q428 326 400 333Z",
-  },
+const portrait = {
+  image: desktop, width: 1920, height: 1080, center: [550, 460], travel: 3.4,
+  eyes: "M503 468 Q519 462 535 472 Q516 481 503 468Z M573 459 Q577 450 593 444 Q592 455 573 459Z",
 }
 
 export default function AtelierPortrait() {
   const compact = useSyncExternalStore(watchSize, () => smallScreen.matches)
-  const portrait = portraits[compact ? "mobile" : "desktop"]
+  return compact ? null : <DesktopPortrait />
+}
+
+function DesktopPortrait() {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "")
   const graphic = useRef<SVGSVGElement>(null)
   const pupils = useRef<SVGUseElement>(null)
@@ -52,7 +47,7 @@ export default function AtelierPortrait() {
       motion.removeEventListener("change", reset)
       reset()
     }
-  }, [portrait])
+  }, [])
 
   return <svg ref={graphic} className="atelier-portrait" viewBox={`0 0 ${portrait.width} ${portrait.height}`} aria-hidden="true">
     <defs>
