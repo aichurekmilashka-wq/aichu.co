@@ -57,3 +57,101 @@
   .nimbus-nav .nimbus-actions .nimbus-action{width:38px;min-width:38px}
   .nimbus-nav .nimbus-actions .nimbus-language-summary{width:42px;min-width:42px}
 }
+
+/* Desktop menu bar: macOS Tahoe-inspired, integrated into the wallpaper.
+   The compact touch navbar is intentionally preserved below 861px. */
+@media (min-width:861px) {
+  html .atelier-page > header {
+    padding:0 18px;
+    background:transparent;
+    -webkit-backdrop-filter:blur(16px) saturate(1.15);
+    backdrop-filter:blur(16px) saturate(1.15);
+  }
+  .atelier-page > header > div { max-width:none; }
+  .atelier-page > header .nimbus-nav {
+    --n-fg:#20252c;
+    --n-soft:#343a43;
+    width:100%;
+    max-width:none;
+    justify-content:space-between;
+    gap:0;
+    padding:0;
+    min-height:36px;
+    border-radius:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  }
+  .aichu-night > header .nimbus-nav {
+    --n-fg:#f5f6fa;
+    --n-soft:#e4e9f4;
+  }
+  .atelier-page > header .nimbus-glass,
+  .atelier-page > header .nimbus-water,
+  .atelier-page > header .nimbus-drop { display:none; }
+  .atelier-page > header .nimbus-nav .nimbus-item {
+    height:32px;
+    min-width:36px;
+    padding:0 9px;
+    gap:7px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:600;
+  }
+  .atelier-page > header .nimbus-nav .nimbus-label {
+    position:static!important;
+    width:auto!important;
+    height:auto!important;
+    overflow:visible!important;
+    clip-path:none!important;
+    white-space:nowrap!important;
+  }
+  .atelier-page > header .nimbus-actions {
+    margin:0 0 0 auto;
+    padding:0;
+    gap:3px;
+    border:0;
+  }
+  .atelier-page > header .nimbus-actions .nimbus-action {
+    width:34px;
+    min-width:34px;
+    height:32px;
+    border-radius:7px;
+    font-family:inherit;
+  }
+  .atelier-page > header .nimbus-item svg,
+  .atelier-page > header .nimbus-action svg {
+    width:16px;
+    height:16px;
+  }
+  .atelier-page > header .nimbus-item .nv-ico svg {
+    animation:none!important;
+    transform:none;
+  }
+  .atelier-page > header .nv-ico::before,
+  .atelier-page > header .nv-ico::after { display:none; }
+  .atelier-page > header .nimbus-item:hover,
+  .atelier-page > header .nimbus-action:hover,
+  .atelier-page > header .nimbus-language[open] .nimbus-action {
+    background:rgba(127,127,127,.15);
+  }
+  .atelier-page > header .nimbus-item:focus-visible,
+  .atelier-page > header .nimbus-action:focus-visible {
+    outline-color:currentColor;
+    outline-offset:-2px;
+  }
+  .atelier-page > header .nimbus-language > div {
+    margin-top:5px;
+    border-radius:13px;
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:blur(24px) saturate(1.35);
+    backdrop-filter:blur(24px) saturate(1.35);
+    box-shadow:0 10px 32px rgba(0,0,0,.16),0 0 0 1px rgba(255,255,255,.3) inset;
+  }
+  .aichu-night > header .nimbus-language > div {
+    color:#f5f6fa;
+    border-color:rgba(255,255,255,.16);
+    background:rgba(25,34,52,.90);
+    box-shadow:0 10px 32px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.07) inset;
+  }
+  .aichu-night > header .nimbus-language > div :is(a,button):hover { background:rgba(255,255,255,.10); }
+  .aichu-night > header .nimbus-language > div [aria-hidden=true] { color:inherit; }
+}
