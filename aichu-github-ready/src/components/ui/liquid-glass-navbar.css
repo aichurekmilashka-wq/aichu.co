@@ -60,6 +60,51 @@
 
 @media (max-width:860px) {
   .nimbus-nav:not(:has(.nimbus-item)) .nimbus-actions { margin:0; padding:0; border:0; }
+
+  /* iOS-inspired glass, with identical geometry in both themes. */
+  .atelier-page > header .nimbus-nav {
+    --n-fg:#17202e;
+    --n-soft:#343e4c;
+    --n-tint:rgba(255,255,255,.48);
+    --n-glass-edge:rgba(255,255,255,.88);
+    --n-glass-low:rgba(99,112,135,.19);
+    --n-glass-shadow:rgba(22,35,57,.15);
+    --n-press:rgba(105,119,145,.13);
+  }
+  .aichu-night > header .nimbus-nav {
+    --n-fg:#fff;
+    --n-soft:#e5eaf7;
+    --n-tint:rgba(35,47,70,.46);
+    --n-glass-edge:rgba(215,230,255,.30);
+    --n-glass-low:rgba(135,154,190,.16);
+    --n-glass-shadow:rgba(0,0,0,.40);
+    --n-press:rgba(210,225,255,.13);
+  }
+  .atelier-page > header .nimbus-glass {
+    background:linear-gradient(175deg,rgba(255,255,255,.10),transparent 55%),var(--n-tint);
+    -webkit-backdrop-filter:blur(24px) saturate(1.5);
+    backdrop-filter:blur(24px) saturate(1.5);
+    box-shadow:inset 0 1px 1px var(--n-glass-edge),inset 0 0 0 1px var(--n-glass-low),inset 0 -1px 2px var(--n-glass-low),0 5px 16px var(--n-glass-shadow);
+  }
+  .atelier-page > header .nimbus-action:is(:hover,:active),
+  .atelier-page > header .nimbus-language[open] .nimbus-action {
+    color:var(--n-fg);
+    background:var(--n-press);
+  }
+  .atelier-page > header .nimbus-action:focus-visible { outline-color:var(--n-fg); }
+  .atelier-page > header .nimbus-language > div {
+    background:rgba(255,255,255,.92);
+    border-color:rgba(108,124,145,.18);
+    -webkit-backdrop-filter:blur(24px) saturate(1.4);
+    backdrop-filter:blur(24px) saturate(1.4);
+  }
+  .aichu-night > header .nimbus-language > div {
+    color:#e5eaf7;
+    background:rgba(22,32,52,.94);
+    border-color:rgba(215,230,255,.18);
+  }
+  .aichu-night > header .nimbus-language > div :is(a,button):hover { background:var(--n-press); }
+  .aichu-night > header .nimbus-language > div [aria-hidden=true] { color:inherit; }
 }
 
 /* Desktop menu bar: macOS Tahoe-inspired, integrated into the wallpaper.
