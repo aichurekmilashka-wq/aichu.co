@@ -122,3 +122,14 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desk-app-slot { --item-width:96px; --item-height:73px; height:var(--item-height) }
   .desk-glyph { width:40px; height:40px }
 }
+
+/* Desktop-only shortcut sizing; mobile keeps its original dimensions. */
+@media (min-width:861px) {
+  .folder-slot { --item-width:clamp(110.4px,11.2vw,160px) }
+  .folder-slot .desktop-file { width:var(--item-width) }
+  .desktop-file .ffl-launcher .ffl-head,
+  .desktop-file .ffl-launcher .ffl-foot { font-size:clamp(4px,.4vw,6.4px) }
+  .desktop-file .ffl-launcher .ffl-title { font-size:clamp(8px,.8vw,12.8px) }
+  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-width:112px; --item-height:130px; height:var(--item-height) }
+  [data-desk-id="computer"] .desk-glyph { width:96px; height:96px; flex-shrink:0; object-fit:contain }
+}
