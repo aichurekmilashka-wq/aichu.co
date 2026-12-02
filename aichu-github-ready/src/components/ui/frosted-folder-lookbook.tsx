@@ -246,7 +246,7 @@ export function FrostedFolderLookbook({
     const u = Math.max(0, Math.min(1.02, m.state.clip.value))
     const jx = (1 - u) ** 2 * l.jaw.x + 2 * (1 - u) * u * l.via.x + u ** 2 * l.rest.x
     const jy = (1 - u) ** 2 * l.jaw.y + 2 * (1 - u) * u * l.via.y + u ** 2 * l.rest.y
-    if (clipRef.current) {
+    if (clipRef.current && !l.desktopLauncher) {
       clipRef.current.style.transform = `translate3d(${jx - l.jaw.x - bx + l.closed.x}px,${jy - l.jaw.y}px,0) rotate(${l.rest.r * u}deg)`
     }
     gradientRef.current?.setAttribute("gradientTransform", `rotate(${18 + tiltX * 50 + tiltY * 24} .5 .5)`)
@@ -376,6 +376,42 @@ export function FrostedFolderLookbook({
     height,
   } as React.CSSProperties
 
+  const binderClip = (
+    <svg ref={clipRef} className="ffl-bclip" viewBox="0 0 120 64" width={bcW} height={bcW * (64 / 120)}
+            style={layout?.desktopLauncher ? {
+              position: "static", display: "block", margin: 0, width: "100%", height: "100%",
+              maxWidth: "none", maxHeight: "none", transform: "none",
+            } : { marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120) }}
+            aria-hidden="true">
+            <defs>
+              <linearGradient id={id + "w"} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#f3f8f9" />
+                <stop offset=".5" stopColor="#8b9a9f" />
+                <stop offset="1" stopColor="#dfe9eb" />
+              </linearGradient>
+              <linearGradient id={id + "b"} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#2c3134" />
+                <stop offset=".35" stopColor="#0c0e0f" />
+                <stop offset="1" stopColor="#1b1f21" />
+              </linearGradient>
+              <linearGradient id={id + "g"} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset=".5" stopColor="#ffffff" stopOpacity=".5" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id={id + "k"}>
+                <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" />
+              </clipPath>
+            </defs>
+            <path d="M80 15C60 19 46 27 31 23.5a9 9 0 1 0 0 17C46 37 60 45 80 49" fill="none" stroke={`url(#${id}w)`} strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" fill={`url(#${id}b)`} />
+            <g clipPath={`url(#${id}k)`}>
+              <rect ref={glossRef} x="86" y="5" width="9" height="54" fill={`url(#${id}g)`} />
+            </g>
+            <path d="M76 5v54" stroke="#3b4246" strokeWidth="1.4" />
+          </svg>
+  )
+
   return (
     <div
       ref={rootRef}
@@ -491,39 +527,15 @@ export function FrostedFolderLookbook({
             </div>
           </div>
           <div className="ffl-spine" style={{ width: `${SPINE * 100}%` }} aria-hidden="true" />
-          <svg ref={clipRef} className="ffl-bclip" viewBox="0 0 120 64" width={bcW} height={bcW * (64 / 120)}
-            style={layout?.desktopLauncher ? {
-              position: "absolute", left: fw - bcW * (104 / 120), top: fh * 0.415 - bcW * (32 / 120),
-              margin: 0, width: bcW, height: bcW * (64 / 120),
-            } : { marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120) }}
-            aria-hidden="true">
-            <defs>
-              <linearGradient id={id + "w"} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#f3f8f9" />
-                <stop offset=".5" stopColor="#8b9a9f" />
-                <stop offset="1" stopColor="#dfe9eb" />
-              </linearGradient>
-              <linearGradient id={id + "b"} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#2c3134" />
-                <stop offset=".35" stopColor="#0c0e0f" />
-                <stop offset="1" stopColor="#1b1f21" />
-              </linearGradient>
-              <linearGradient id={id + "g"} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset=".5" stopColor="#ffffff" stopOpacity=".5" />
-                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-              </linearGradient>
-              <clipPath id={id + "k"}>
-                <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" />
-              </clipPath>
-            </defs>
-            <path d="M80 15C60 19 46 27 31 23.5a9 9 0 1 0 0 17C46 37 60 45 80 49" fill="none" stroke={`url(#${id}w)`} strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" fill={`url(#${id}b)`} />
-            <g clipPath={`url(#${id}k)`}>
-              <rect ref={glossRef} x="86" y="5" width="9" height="54" fill={`url(#${id}g)`} />
-            </g>
-            <path d="M76 5v54" stroke="#3b4246" strokeWidth="1.4" />
-          </svg>
+          {layout?.desktopLauncher ? (
+            <div className="ffl-desktop-clip-anchor" aria-hidden="true" style={{
+              position: "absolute", right: -bcW * (16 / 120), top: "41.5%",
+              width: bcW, height: bcW * (64 / 120), marginTop: -bcW * (32 / 120),
+              zIndex: 9, pointerEvents: "none", overflow: "visible",
+            }}>
+              {binderClip}
+            </div>
+          ) : binderClip}
         </div>
       </div>
       {onLaunch ? (
