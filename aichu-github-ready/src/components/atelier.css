@@ -64,7 +64,7 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
     padding:.3rem 0;
   }
   .desktop-file { width:clamp(86px,26vw,114px) }
-  .desktop-file .ffl-rig { transform:scale(.5) }
+  .desktop-file .ffl-rig { transform:scale(.75) }
   .folder-slot:first-child .desktop-file { transform:perspective(620px) rotateY(-16deg) rotateZ(5deg) scale(.86) }
   .folder-slot:nth-child(2) .desktop-file { transform:perspective(620px) rotateY(10deg) rotateZ(-5deg) }
   .project-window { width:100%; max-height:100dvh; --lookbook-height:clamp(320px,min(153vw,83svh),850px) }
@@ -123,7 +123,7 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desk-glyph { width:40px; height:40px }
 }
 
-/* Desktop-only shortcut sizing; mobile keeps its original dimensions. */
+/* Desktop-only shortcut sizing. */
 @media (min-width:861px) {
   .folder-slot { --item-width:clamp(110.4px,11.2vw,160px) }
   .folder-slot .desktop-file { width:var(--item-width) }
@@ -132,4 +132,10 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desktop-file .ffl-launcher .ffl-title { font-size:clamp(8px,.8vw,12.8px) }
   .desk-app-slot:has(> [data-desk-id="computer"]) { --item-width:112px; --item-height:130px; height:var(--item-height) }
   [data-desk-id="computer"] .desk-glyph { width:96px; height:96px; flex-shrink:0; object-fit:contain }
+}
+
+/* Mobile: enlarge project folder artwork and My Computer by 50%. */
+@media (max-width:860px) {
+  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-height:93px; height:var(--item-height) }
+  [data-desk-id="computer"] .desk-glyph { width:60px; height:60px; flex-shrink:0; object-fit:contain }
 }
