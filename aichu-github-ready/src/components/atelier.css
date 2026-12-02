@@ -175,12 +175,8 @@ html:has(.aichu-night) { --atelier-background:#08132b }
 .aichu-night .atelier :focus-visible { outline-color:#b9dafb }
 .aichu-night footer button:hover { color:white }
 @media(max-width:860px) {
+  html:has(.aichu-night) { --atelier-background:#040b1c }
   .aichu-night .desktop-surface { aspect-ratio:auto; overflow:clip; background-image:none }
-  /* Only the right side of the wallpaper is visible on the compact desktop. */
-  .aichu-night .desktop-surface::before {
-    content:""; position:absolute; inset:0 0 0 -80%; z-index:-1; pointer-events:none;
-    background:url("../assets/atelier/night-wallpaper.jpg") right center / cover no-repeat;
-  }
 }
 
 /* Match the visible height of the landscape computer artwork to project folders. */
