@@ -23,6 +23,7 @@ export function Atelier({ text }: Props) {
   const projects: {
     name: string
     tint: string
+    coverClass?: string
     url: string
     format: string
     description: string
@@ -30,7 +31,7 @@ export function Atelier({ text }: Props) {
     videos?: { src: string; title: string }[]
   }[] = [
     {
-      name: "Masaka", url: "https://aichurekmilashka-wq.github.io/masaka/", tint: "#6ac9d3",
+      name: "Masaka", url: "https://aichurekmilashka-wq.github.io/masaka/", tint: "#ffbd9d", coverClass: "masaka-cover",
       format: text("Интерактивное меню", "Interactive menu", "Интерактивдүү меню"),
       description: text("Суши-бар в Бишкеке. В демоверсии меню тарелки движутся по ленте: гость выбирает блюдо и собирает заказ.", "A Bishkek sushi bar. In the demo, plates move along a conveyor so guests can pick a dish and build an order.", "Бишкектеги суши-бар. Демо менюда табактар тасма менен жылат. Конок тамак тандап, буйрутмасын түзөт."),
       sheets: [
@@ -66,7 +67,7 @@ export function Atelier({ text }: Props) {
           {projects.map((item, index) => (
             <div key={item.name} className="desktop-file">
               <FrostedFolderLookbook title={item.name} subtitle={item.format} line="" footer="AICHU" wordmark={item.name}
-                sheets={item.sheets} tint={item.tint} height="100%" background="transparent"
+                sheets={item.sheets} tint={item.tint} className={item.coverClass} height="100%" background="transparent"
                 openLabel={text("Открыть папку", "Open folder", "Папканы ачуу")}
                 onLaunch={() => { setPhoto(null); setSelected(index) }} />
             </div>
@@ -80,7 +81,7 @@ export function Atelier({ text }: Props) {
           <div className="window-body">
 
             <FrostedFolderLookbook key={project.name} defaultOpen animateInitialOpen title={project.name} subtitle={project.format} line="" footer="AICHU" wordmark={project.name}
-              sheets={project.sheets} tint={project.tint} background="#090a08" height="var(--lookbook-height)"
+              sheets={project.sheets} tint={project.tint} className={project.coverClass} background="#090a08" height="var(--lookbook-height)"
               openLabel={text("Разложить снимки", "Spread photos", "Сүрөттөрдү жайуу")} closeLabel={text("Собрать снимки", "Stack photos", "Сүрөттөрдү жыйноо")} />
 
             <div className="project-links"><a href={project.url} target="_blank" rel="noopener noreferrer">{text("Открыть сайт", "Visit website", "Сайтты ачуу")} <ExternalLink size={16}/></a></div>

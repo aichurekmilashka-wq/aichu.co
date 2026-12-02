@@ -72,3 +72,10 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   }
   .project-window { width:100%; max-height:100dvh; --lookbook-height:clamp(320px,min(153vw,83svh),850px) }
 }
+
+.masaka-cover .ffl-cover {
+  background:linear-gradient(92deg,#fff7,transparent 11%,transparent 93%,#fff5),
+    linear-gradient(165deg,#ffe2cc,var(--ffl-tint) 30%,#e8a181ee 68%,#ffcdb0);
+}
+.masaka-cover .ffl-head,.masaka-cover .ffl-foot { color:#482d23 }
+.masaka-cover .ffl-spine { background:linear-gradient(90deg,#fff0e3,#dfac92 32%,#ffe8d6 38%,#e5af93 68%,#facbb0) }
