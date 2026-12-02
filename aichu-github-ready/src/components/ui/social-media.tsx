@@ -34,9 +34,9 @@ const SocialTooltip = React.forwardRef<HTMLUListElement, SocialTooltipProps>(
               title={item.tooltip}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
-              className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-current/20 bg-transparent text-current transition-transform duration-300 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FDC21E] sm:h-16 sm:w-16"
+              className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-current/20 bg-transparent text-current transition-transform duration-300 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6A8DD] sm:h-16 sm:w-16"
             >
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0 bg-[#FDC21E] transition-[height] duration-300 ease-out group-hover:h-full group-focus-within:h-full" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0 bg-[#F6A8DD] transition-[height] duration-300 ease-out group-hover:h-full group-focus-within:h-full" />
               <Icon aria-hidden="true" className="relative z-10 h-6 w-6 transition-colors duration-300 group-hover:text-[#07142D] group-focus-within:text-[#07142D]" strokeWidth={1.7} />
             </a>
             <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-full z-20 mt-3 max-w-[min(80vw,260px)] -translate-x-1/2 translate-y-[-5px] whitespace-nowrap rounded-md bg-[#FDC21E] px-3 py-1.5 text-xs font-medium text-[#07142D] opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
