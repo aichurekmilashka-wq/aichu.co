@@ -7,20 +7,20 @@ const verification = (process.env.GOOGLE_SITE_VERIFICATION || "").trim()
 const pages = {
   ru: {
     title: "Диджитал-ателье | AICHU",
-    description: "Создаю сайты, видео и презентации для бизнеса. Помогаю найти идею, подачу и формат под вашу задачу.",
-    ogDescription: "Создаю сайты, видео и презентации для бизнеса. Помогаю найти идею, подачу и формат под вашу задачу.",
+    description: "Развлекательные сериалы для брендов и цифровое портфолио ателье AICHU.",
+    ogDescription: "Развлекательные сериалы для брендов и цифровое портфолио ателье AICHU.",
     locale: "ru_RU",
   },
   en: {
     title: "Digital Atelier | AICHU",
-    description: "I create websites, videos and presentations for businesses. I help find the right idea, story and format for your project.",
-    ogDescription: "I create websites, videos and presentations for businesses. I help find the right idea, story and format for your project.",
+    description: "Entertainment series for brands and selected digital projects by AICHU.",
+    ogDescription: "Entertainment series for brands and selected digital projects by AICHU.",
     locale: "en_US",
   },
   ky: {
     title: "Дижитал ателье | AICHU",
-    description: "Бизнес үчүн сайттарды, видеолорду жана презентацияларды жасайм. Максатыңызга ылайык идеяны, баяндоо ыкмасын жана форматты табууга жардам берем.",
-    ogDescription: "Бизнес үчүн сайттарды, видеолорду жана презентацияларды жасайм. Максатыңызга ылайык идеяны, баяндоо ыкмасын жана форматты табууга жардам берем.",
+    description: "Бренддер үчүн кызыктуу сериалдар жана AICHU ательесинин санарип долбоорлору.",
+    ogDescription: "Бренддер үчүн кызыктуу сериалдар жана AICHU ательесинин санарип долбоорлору.",
     locale: "ky_KG",
   },
 }

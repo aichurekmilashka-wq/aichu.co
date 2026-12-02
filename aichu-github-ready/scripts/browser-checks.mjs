@@ -69,28 +69,23 @@ try {
       if (await decline.isVisible()) await decline.click()
       for (const theme of ["dark", "light"]) {
         if (theme === "light") await page.getByRole("button", { name: "Включить светлую тему" }).click()
-        assert.equal(await page.locator(".sl-headline strong").evaluate(e => getComputedStyle(e).color), theme === "light" ? "rgb(138, 96, 0)" : "rgb(253, 194, 30)")
         await noOverflow(page)
         await save(page, `${width}-${theme}-hero`)
-        await page.locator('#problem').scrollIntoViewIfNeeded()
-        await noOverflow(page)
-        await save(page, `${width}-${theme}-funnel`)
-        // Actual touch events on mobile contexts, separate from desktop hover.
-        const stage = page.locator(".sl-stage-tabs button").nth(2)
-        if (await stage.isVisible()) {
-          if (touch) await stage.tap(); else await stage.click()
-        } else {
-          const face = page.locator(".sl-tier").nth(2)
-          if (touch) await face.tap(); else await face.click()
-        }
-        await assert.equal(await page.locator(".sl-card h3").innerText(), "Персональное предложение")
-        const visual = page.locator(".sl-visual")
-        if (!touch) {
-          await visual.hover()
-          assert.equal(await page.locator("#problem").evaluate(e => e.classList.contains("sl-paused")), false)
-          await page.mouse.move(width - 1, 1)
-          await page.waitForTimeout(100)
-          assert.equal(await page.locator("#problem").evaluate(e => e.classList.contains("sl-paused")), true)
+        for (const project of ["Masaka", "Nurba"]) {
+          const open = page.getByRole("button", { name: "Открыть папку — " + project, exact: true })
+          await open.scrollIntoViewIfNeeded()
+          if (touch) await open.tap(); else await open.click()
+          const window = page.getByRole("dialog", { name: project, exact: true })
+          await window.waitFor()
+          assert.equal(await window.getByRole("link", { name: "Открыть сайт" }).count(), 1)
+          const folder = window.locator(".ffl-open")
+          await folder.locator(".ffl-hint[aria-expanded=true]").waitFor()
+          await folder.locator(".ffl-sheet img").evaluateAll(images => Promise.all(images.map(image => image.decode())))
+          await page.waitForFunction(() => document.querySelector(".ffl-open .ffl-cover")?.style.transform === "rotateY(-180deg)")
+          await noOverflow(page)
+          await save(page, `${width}-${theme}-${project}`)
+          await page.keyboard.press("Escape")
+          await open.waitFor()
         }
         await page.getByRole("button", { name: "Открыть анкету", exact: true }).click()
         await page.getByLabel("Ваше имя", { exact: true }).fill("QA demo")
@@ -104,10 +99,6 @@ try {
         assert.equal(await page.locator('input[name="consent"]').evaluate(e => e.validity.valid), false)
         await save(page, `${width}-${theme}-form`)
         await page.getByRole("button", { name: "Закрыть", exact: true }).click()
-        await page.locator("#products").scrollIntoViewIfNeeded()
-        await page.locator(".rz-root").waitFor()
-        await noOverflow(page)
-        await save(page, `${width}-${theme}-rezon`)
         await page.evaluate(() => window.scrollTo(0, 0))
         record.states.push(theme)
       }

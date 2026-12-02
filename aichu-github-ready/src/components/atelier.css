@@ -1,0 +1,56 @@
+.atelier { max-width:108rem; margin:auto; padding:clamp(.65rem,2.4vw,2.7rem); font:normal 1rem/1.5 Inter,Arial,sans-serif; scroll-margin-top:5rem }
+.monitor-case { background:linear-gradient(135deg,#d9d7c9,#aeaca3 42%,#c5c2b5 76%,#999991); border:2px solid #c7c6ba; border-radius:clamp(20px,3vw,48px); padding:clamp(12px,2.2vw,35px) clamp(12px,2.4vw,40px) 0; box-shadow:inset 2px 3px 4px #fff9,inset -4px -5px 5px #69695f,0 16px 40px #0005 }
+.crt { border:clamp(5px,.8vw,13px) solid #242724; border-top-color:#141715; border-radius:clamp(10px,2vw,32px); overflow:hidden; background:#000; color:#f4f3e5; box-shadow:0 2px 2px #ffffffe0,0 -3px 6px #4e5048 }
+.window-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; font:500 .875rem/1.3 "IBM Plex Mono",ui-monospace,monospace }
+.desktop-surface {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(110px,22%);
+  align-items:center;
+  gap:clamp(1rem, 2.5vw, 3rem);
+  min-height:clamp(420px, 58svh, 720px);
+  padding:clamp(1.5rem, 3vw, 3.5rem);
+  color:#23262a;
+  background:#e5e5e5;
+  overflow:hidden;
+}
+.desktop-surface::after { content:""; pointer-events:none; position:absolute; z-index:2; inset:0; background:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 3px) }
+.filename,.project-kind { font-family:"IBM Plex Mono",ui-monospace,monospace }
+.atelier-portrait { position:absolute; bottom:0; left:0; width:min(100%, 135svh); height:auto; pointer-events:none }
+.desktop-projects { position:relative; grid-column:2; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.5rem,1.3vw,1.8rem) }
+.desktop-file { display:grid; justify-items:center; gap:1rem; padding:12px 4px; min-width:0; border-radius:5px }
+.desktop-file:focus-visible,.atelier button:focus-visible,.atelier a:focus-visible { outline:2px solid #e8c06a; outline-offset:3px }
+.glass-icon { position:relative; width:min(100%,160px); aspect-ratio:1.25; display:block; perspective:500px; filter:drop-shadow(0 7px 10px #0008) }
+.glass-icon i,.glass-icon img { position:absolute; display:block }
+.folder-back { inset:16% 4% 5%; border:1px solid #ffffff85; background:color-mix(in srgb,var(--folder-color) 45%,#202426); border-radius:5% }
+.folder-back::before { content:""; position:absolute; bottom:98%; left:4%; width:42%; height:12%; border-radius:4px 8px 0 0; background:color-mix(in srgb,var(--folder-color) 64%,#414448) }
+.insert-sheet { left:12%; top:13%; height:75%; width:73%; transform:rotate(-8deg); background:#c7c9c4; border-radius:2px }
+.glass-icon img { object-fit:contain; top:9%; left:20%; width:68%; height:73%; background:#efede4; padding:4%; transform:rotate(7deg); transition:transform .28s }
+.folder-front { inset:34% 1% 3%; border:1px solid #ffffffb3; border-top:2px solid #ffffffbe; border-radius:5% 7% 9% 7%; transform-origin:50% 100%; transform:rotateX(-13deg); background:linear-gradient(150deg,#ffffff55,transparent 32%,#ffffff22 74%),color-mix(in srgb,var(--folder-color) 51%,transparent); backdrop-filter:blur(7px); box-shadow:inset 0 -3px 4px #ffffff57,inset 0 0 10px #fff4 }
+.filename { font-size:clamp(1rem,1.8vw,1.45rem); letter-spacing:-.04em; padding:0 .5rem; border:1px solid transparent }
+.desktop-file:is(:hover,:focus-visible) .filename { color:#fff; background:#313931; border-color:#aab8a3 }
+.desktop-file:is(:hover,:focus-visible) img { transform:translateY(-7%) rotate(5deg) }
+.bezel { min-height:1.55rem; display:flex; align-items:center; justify-content:flex-end; padding:.35rem 1rem .5rem; color:#51564d }
+.bezel i { width:32px; height:6px; border-radius:3px; background:repeating-linear-gradient(90deg,#676b60 0 2px,transparent 2px 4px) }
+.project-window { position:fixed; inset:0; margin:auto; padding:0; width:min(90vw,850px); max-height:90dvh; overflow:auto; background:#212623f2; color:#f4f5ef; border:1px solid #adb3a6; border-radius:9px; box-shadow:0 20px 70px #000a; backdrop-filter:blur(16px) }
+.project-window::backdrop { background:#000b; backdrop-filter:blur(3px) }
+.window-title { position:sticky; top:0; z-index:2; padding:.35rem .6rem .35rem 1rem; color:#161d17; background:#cbd0c2 }
+.window-title h2 { font-weight:700; font-size:1.1rem }.window-title button { display:grid; place-items:center; width:44px; height:44px }
+.window-body { padding:clamp(.8rem,2vw,1.5rem) }
+.project-kind { font-size:.9rem; color:#c2d5b3; margin-bottom:.3rem }
+.window-body .ffl-root { border:1px solid #535a53; margin:1rem 0; border-radius:4px }
+.media-list { display:flex; flex-wrap:wrap; gap:.5rem }
+.media-list a,.media-list button { display:inline-flex; align-items:center; gap:.45rem; min-height:44px; padding:.4rem .8rem; color:#fff; background:#39433c; border:1px solid #667166; border-radius:3px }
+.media-list button[aria-pressed=true] { border-color:#dae6c9 }
+.media-list img { width:28px; height:28px; object-fit:contain }
+.project-photo { margin-top:1rem }.project-photo img,.window-body video { max-height:55vh; width:100%; object-fit:contain; background:#cdcec7 }
+@media(max-width:860px) {
+  .desktop-surface { min-height:clamp(390px,66svh,700px); grid-template-columns:minmax(0,1fr) minmax(80px,32%); gap:.5rem; padding:1rem .7rem; background:#fff }
+  .atelier-portrait { width:min(66%, 36svh); height:auto }
+  .desktop-projects { justify-self:center; width:100%; align-self:center; gap:1.3rem }
+  .glass-icon { width:clamp(73px,22vw,115px) }
+  .desktop-file { gap:.15rem }
+  .project-window { width:96vw }
+}
+@media(prefers-reduced-motion:reduce) { .glass-icon img { transition:none } }
