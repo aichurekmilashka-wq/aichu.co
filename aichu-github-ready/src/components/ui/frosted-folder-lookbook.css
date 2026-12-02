@@ -32,3 +32,9 @@
 .ffl-hint { position:absolute; bottom:0; left:50%; transform:translateX(-50%); white-space:nowrap; padding:0 20px; border:1px solid #fff4; border-radius:25px; background:#131b20; color:white; font:500 .875rem/1 Inter,Arial,sans-serif; cursor:pointer }
 .ffl-hint:hover,.ffl-hint:focus-visible { border-color:var(--ffl-tint); color:var(--ffl-tint) }
 @media(prefers-reduced-motion:reduce) { .ffl-in { transition:none } .ffl-open .ffl-sheet:hover .ffl-in { transform:none } }
+
+.ffl-root.ffl-launcher { overflow:visible }
+.ffl-launch { position:absolute; inset:0; z-index:10; width:100%; height:100%; border:0; border-radius:4px; background:transparent; cursor:pointer }
+.ffl-launcher .ffl-head { font-size:clamp(5px,.5vw,8px); letter-spacing:.12em }
+.ffl-launcher .ffl-title { font-size:clamp(10px,1vw,16px) }
+.ffl-launcher .ffl-foot { font-size:clamp(5px,.5vw,8px) }

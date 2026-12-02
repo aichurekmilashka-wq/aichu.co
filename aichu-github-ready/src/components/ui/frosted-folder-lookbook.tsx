@@ -24,6 +24,8 @@ export type FrostedFolderLookbookProps = {
   wordmark?: string
   /** Each folder displays up to four sheets. */
   sheets?: FolderSheet[]
+  /** Render the closed folder as a launcher for a larger lookbook. */
+  onLaunch?: () => void
   openLabel?: string
   closeLabel?: string
   tint?: string
@@ -63,13 +65,13 @@ const STACK = [
 ]
 const SPREAD_R = [-3, 1.6, -1.4, 2.8]
 
-function layoutFor(width: number, height: number, count: number) {
+function layoutFor(width: number, height: number, count: number, launcher: boolean) {
   const compact = width < 700
   const gutter = compact ? 16 : width < 1100 ? 40 : 56
   const padding = compact ? 12 : 20
-  const cy = (height - padding - HINT_H) / 2
+  const cy = launcher ? height / 2 : (height - padding - HINT_H) / 2
   const areaHeight = cy * 2 - padding * 2
-  const fh = Math.max(120, Math.round(compact
+  const fh = launcher ? Math.min(height * .85, width * .81 / ASPECT) : Math.max(120, Math.round(compact
     ? Math.min(areaHeight / 1.14, (width - gutter * 2) / 1.1 / ASPECT)
     : Math.min(areaHeight / 1.3, height * 0.66, (width / 2 - gutter) / 1.23 / ASPECT)))
   const fw = Math.round(fh * ASPECT)
@@ -161,6 +163,7 @@ export function FrostedFolderLookbook({
   footer = "Handle with care",
   wordmark = "Folio",
   sheets = DEFAULT_SHEETS,
+  onLaunch,
   openLabel = "Open file",
   closeLabel = "Close file",
   tint = "#62c8d4",
@@ -172,6 +175,7 @@ export function FrostedFolderLookbook({
   height = "100svh",
   className,
 }: FrostedFolderLookbookProps) {
+  const launcher = Boolean(onLaunch)
   const list = sheets.slice(0, 4)
   const count = list.length
   const id = "ffl" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
@@ -299,7 +303,7 @@ export function FrostedFolderLookbook({
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       if (width < 10 || height < 10) return
-      const measured = layoutFor(width, height, count)
+      const measured = layoutFor(width, height, count, launcher)
       m.layout = measured
       if (m.state.prints.length !== count) m.state = restState(count, m.open)
       setLayout(measured)
@@ -311,7 +315,7 @@ export function FrostedFolderLookbook({
       cancelAnimationFrame(m.frame)
       m.frame = 0
     }
-  }, [count, kick])
+  }, [count, kick, launcher])
 
   React.useLayoutEffect(() => {
     paint()
@@ -372,7 +376,7 @@ export function FrostedFolderLookbook({
   return (
     <div
       ref={rootRef}
-      className={["ffl-root", open && "ffl-open", className].filter(Boolean).join(" ")}
+      className={["ffl-root", launcher && "ffl-launcher", open && "ffl-open", className].filter(Boolean).join(" ")}
       style={vars}
       onPointerMove={trackPointer}
       onPointerLeave={() => {
@@ -381,13 +385,13 @@ export function FrostedFolderLookbook({
         kick()
       }}
     >
-      <div className="ffl-glow" aria-hidden="true" />
-      <div className="ffl-rig" style={{ visibility: layout ? "visible" : "hidden" }}>
+      {!launcher && <div className="ffl-glow" aria-hidden="true" />}
+      <div className="ffl-rig" aria-hidden={launcher || undefined} style={{ visibility: layout ? "visible" : "hidden" }}>
         <div
           ref={shellRef}
           className="ffl-shell"
           style={{ width: fw, height: fh }}
-          onClick={() => toggle()}
+          onClick={launcher ? undefined : () => toggle()}
           onPointerEnter={(event) => liftPrints(event, true)}
           onPointerLeave={(event) => liftPrints(event, false)}
         >
@@ -516,11 +520,14 @@ export function FrostedFolderLookbook({
           </svg>
         </div>
       </div>
-      <button type="button" className="ffl-hint" style={{ bottom: layout?.padding ?? 12, minHeight: HINT_H }}
+      {onLaunch ? (
+        <button type="button" className="ffl-launch" aria-haspopup="dialog" aria-label={`${openLabel} — ${title}`} onClick={onLaunch}
+          onPointerEnter={(event) => liftPrints(event, true)} onPointerLeave={(event) => liftPrints(event, false)} />
+      ) : <button type="button" className="ffl-hint" style={{ bottom: layout?.padding ?? 12, minHeight: HINT_H }}
         aria-expanded={open} aria-controls={`${id}-prints`} aria-label={`${open ? closeLabel : openLabel} — ${title}`}
         onClick={() => toggle()}>
         {open ? closeLabel : openLabel}
-      </button>
+      </button>}
     </div>
   )
 }
