@@ -130,12 +130,12 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desktop-file .ffl-launcher .ffl-head,
   .desktop-file .ffl-launcher .ffl-foot { font-size:clamp(4px,.4vw,6.4px) }
   .desktop-file .ffl-launcher .ffl-title { font-size:clamp(8px,.8vw,12.8px) }
-  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-width:112px; --item-height:130px; height:var(--item-height) }
-  [data-desk-id="computer"] .desk-glyph { width:96px; height:96px; flex-shrink:0; object-fit:contain }
+  .desk-app-slot:has(> [data-desk-id="computer"]), .desk-app-slot:has(> [data-desk-id="trash"]) { --item-width:112px; --item-height:130px; height:var(--item-height) }
+  [data-desk-id="computer"] .desk-glyph, [data-desk-id="trash"] .desk-glyph { width:96px; height:96px; flex-shrink:0; object-fit:contain }
 }
 
 /* Mobile: enlarge project folder artwork and My Computer by 50%. */
 @media (max-width:860px) {
-  .desk-app-slot:has(> [data-desk-id="computer"]) { --item-height:93px; height:var(--item-height) }
-  [data-desk-id="computer"] .desk-glyph { width:60px; height:60px; flex-shrink:0; object-fit:contain }
+  .desk-app-slot:has(> [data-desk-id="computer"]), .desk-app-slot:has(> [data-desk-id="trash"]) { --item-height:93px; height:var(--item-height) }
+  [data-desk-id="computer"] .desk-glyph, [data-desk-id="trash"] .desk-glyph { width:60px; height:60px; flex-shrink:0; object-fit:contain }
 }
