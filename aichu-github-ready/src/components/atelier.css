@@ -54,7 +54,7 @@
 .media-list img { width:28px; height:28px; object-fit:contain }
 .project-photo { margin-top:1rem }.project-photo img,.window-body video { max-height:55vh; width:100%; object-fit:contain; background:#cdcec7 }
 @media(max-width:860px) {
-  .desktop-surface { grid-template-columns:minmax(0,1fr); gap:1rem; padding:1.35rem 1rem 1rem; background-size:min(108%,720px) auto }
+  .desktop-surface { grid-template-columns:minmax(0,1fr); gap:1rem; padding:1.35rem 1rem 1rem; background-image:none }
   .desktop-intro { grid-column:1 }
   .desktop-projects { grid-row:2; justify-self:end; width:40%; min-height:clamp(180px,41vw,300px); align-content:center; gap:.3rem }
   .glass-icon { width:clamp(73px,22vw,115px) }
