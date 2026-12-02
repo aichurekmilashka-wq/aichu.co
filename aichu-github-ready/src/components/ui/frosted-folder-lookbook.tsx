@@ -97,9 +97,9 @@ function layoutFor(width: number, height: number, count: number, launcher: boole
   })
   const bcW = fw * (compact ? 0.24 : 0.27)
   const jaw = { x: closed.x + fw - bcW * (8 / 120), y: closed.y + fh * 0.415 }
-  const hintTop = height - padding - HINT_H
+  const spreadBottom = cy + (rows * ph + (rows - 1) * gap) / 2
   const rest = compact
-    ? { x: width / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
+    ? { x: width / 2 + fw * 0.3, y: Math.max(closed.y + fh, spreadBottom) + bcW * 0.42, r: -16 }
     : { x: jaw.x + fw * 0.43 + bcW * 0.92, y: closed.y + fh * 0.97, r: 18 }
   const via = compact
     ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 }
@@ -368,7 +368,7 @@ export function FrostedFolderLookbook({
     "--ffl-paper": paper,
     "--ffl-t": `${Math.max(14, Math.min(24, fw * 0.077))}px`,
     "--ffl-s": `${Math.max(9, Math.min(12, fw * 0.04))}px`,
-    "--ffl-c": `${Math.max(11, Math.min(15, pw * 0.095))}px`,
+    "--ffl-c": `${Math.max(9.5, Math.min(13, pw * 0.065))}px`,
     "--ffl-m": `${Math.max(6, Math.round(pw * 0.05))}px`,
     height,
   } as React.CSSProperties
