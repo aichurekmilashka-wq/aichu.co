@@ -240,7 +240,7 @@ export default function App() {
           <LiquidNavbar
             ariaLabel={rezText("Основная навигация", "Main navigation", "Негизги багыттоо")}
             compact={true}
-            tone={theme}
+            tone="light"
             sound={false}
             active={section}
             onChange={setSection}
@@ -259,7 +259,7 @@ export default function App() {
                   >
                     <Phone size={19} strokeWidth={1.8} aria-hidden="true" />
                   </summary>
-                  <div className={`fixed right-3 top-16 z-[70] w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border p-2 shadow-2xl sm:absolute sm:right-0 sm:top-full sm:mt-3 ${theme === "light" ? "border-[#07142D]/15 bg-white text-[#07142D]" : "border-[#F4EAF0]/20 bg-[#07142D] text-[#F4EAF0]"}`}>
+                  <div className="fixed right-3 top-16 z-[70] w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border p-2 shadow-2xl sm:absolute sm:right-0 sm:top-full sm:mt-3 border-neutral-200 bg-white text-neutral-800">
                     <p className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[.16em] opacity-60">
                       {rezText("Способы связи", "Get in touch", "Байланыш жолдору")}
                     </p>
@@ -277,7 +277,7 @@ export default function App() {
                         target={href.startsWith("https://") ? "_blank" : undefined}
                         rel={href.startsWith("https://") ? "noopener noreferrer" : undefined}
                         onClick={() => contactMenuRef.current?.removeAttribute("open")}
-                        className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[#FDC21E]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FDC21E]"
+                        className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-600"
                       >
                         <Icon size={19} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
                         <span className="min-w-0">
@@ -315,7 +315,7 @@ export default function App() {
                   >
                     <Globe2 size={19} strokeWidth={1.8} aria-hidden="true" />
                   </summary>
-                  <div className={`absolute right-0 top-full z-50 mt-3 w-44 overflow-hidden rounded-xl border p-1 shadow-2xl ${theme === "light" ? "border-[#07142D]/15 bg-white text-[#07142D]" : "border-[#F4EAF0]/20 bg-[#07142D] text-[#F4EAF0]"}`}>
+                  <div className="absolute right-0 top-full z-50 mt-3 w-44 overflow-hidden rounded-xl border p-1 shadow-2xl border-neutral-200 bg-white text-neutral-800">
                     {([["ru", "Русский"], ["en", "English"], ["ky", "Кыргызча"]] as const).map(([code, label]) => (
                       <button
                         type="button"
@@ -323,10 +323,10 @@ export default function App() {
                         lang={code}
                         onClick={() => { languageMenuRef.current?.removeAttribute("open"); if (code !== language) changeLanguage(code) }}
                         aria-current={language === code ? "true" : undefined}
-                        className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#FDC21E]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FDC21E]"
+                        className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-600"
                       >
                         <span>{label}</span>
-                        {language === code && <span aria-hidden="true" className="text-[#C79400]">✓</span>}
+                        {language === code && <span aria-hidden="true" className="text-neutral-700">✓</span>}
                       </button>
                     ))}
                   </div>

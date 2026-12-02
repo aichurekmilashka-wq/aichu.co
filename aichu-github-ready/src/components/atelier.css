@@ -9,7 +9,7 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   position:relative;
   isolation:isolate;
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(110px,22%);
+  grid-template-columns:minmax(0,1fr) minmax(140px,38%);
   align-items:center;
   gap:clamp(1rem, 2.5vw, 3rem);
   min-height:clamp(420px, 58svh, 720px);
@@ -24,6 +24,16 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 .desktop-file { display:grid; justify-items:center; gap:1rem; padding:12px 4px; min-width:0; border-radius:5px }
 .desktop-file:focus-visible,.atelier button:focus-visible,.atelier a:focus-visible { outline:2px solid #e8c06a; outline-offset:3px }
 .glass-icon { position:relative; width:min(100%,160px); aspect-ratio:1.25; display:block; perspective:500px; filter:drop-shadow(0 7px 10px #0008) }
+.desktop-file:first-child { transform:translateX(7%) }
+.desktop-file:first-child .glass-icon {
+  transform:perspective(560px) rotateY(-17deg) rotateX(7deg) rotateZ(5deg) scale(.84);
+  filter:drop-shadow(2px 6px 5px #0003);
+}
+.desktop-file:nth-child(2) { transform:translateX(-11%) }
+.desktop-file:nth-child(2) .glass-icon {
+  transform:perspective(560px) rotateY(11deg) rotateX(-4deg) rotateZ(-6deg);
+  filter:drop-shadow(-3px 12px 9px #0004);
+}
 .glass-icon i,.glass-icon img { position:absolute; display:block }
 .folder-back { inset:16% 4% 5%; border:1px solid #ffffff85; background:color-mix(in srgb,var(--folder-color) 45%,#202426); border-radius:5% }
 .folder-back::before { content:""; position:absolute; bottom:98%; left:4%; width:42%; height:12%; border-radius:4px 8px 0 0; background:color-mix(in srgb,var(--folder-color) 64%,#414448) }
