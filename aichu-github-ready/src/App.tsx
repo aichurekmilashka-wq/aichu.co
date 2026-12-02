@@ -184,7 +184,14 @@ export default function App() {
     document.addEventListener("click", onClick)
     return () => document.removeEventListener("click", onClick)
   }, [language])
-  useEffect(() => { localStorage.setItem("aichu-theme", theme) }, [theme])
+  useEffect(() => {
+    localStorage.setItem("aichu-theme", theme)
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const dayColor = meta.dataset.dayColor ?? meta.content
+      meta.dataset.dayColor = dayColor
+      meta.content = theme === "dark" ? "#08132b" : dayColor
+    }
+  }, [theme])
   const languageMenuRef = useRef<HTMLDetailsElement>(null)
   const contactMenuRef = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -207,7 +214,7 @@ export default function App() {
   }, [])
   const rezText = (ru: string, en: string, ky: string) => language === "ru" ? ru : language === "en" ? en : ky
   return (
-    <main id="top" className={`atelier-page min-h-screen text-[#F4EAF0] ${theme === "light" ? "aichu-light" : ""}`}>
+    <main id="top" className={`atelier-page min-h-screen text-[#F4EAF0] ${theme === "light" ? "aichu-light" : "aichu-night"}`}>
       <style>{`
         .aichu-light { color:#07142D !important; }
         .aichu-light .bg-\\[\\#07142D\\] { background-color:#FFFFFF !important; }
@@ -323,7 +330,7 @@ export default function App() {
           />
         </div>
       </header>
-      <Atelier text={rezText} />
+      <Atelier text={rezText} night={theme === "dark"} />
       <dialog ref={applicationDialogRef} aria-labelledby="application-heading" onClick={(event) => { if (event.target === applicationDialogRef.current) applicationDialogRef.current?.close() }} className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#FDC21E]/30 bg-[#07142D] p-0 text-[#F4EAF0] shadow-2xl backdrop:bg-[#07142D]/75">
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => applicationDialogRef.current?.close()} aria-label={rezText("Закрыть", "Close", "Жабуу")} className="absolute right-5 top-4 rounded-lg px-2 py-1 text-2xl text-[#F4EAF0]/70 hover:text-[#FDC21E]">×</button>

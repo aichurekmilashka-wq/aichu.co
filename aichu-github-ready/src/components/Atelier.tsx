@@ -15,10 +15,11 @@ import roll from "@/assets/atelier/masaka-roll.webp"
 import "./atelier.css"
 
 type Props = {
+  night: boolean
   text: (ru: string, en: string, ky: string) => string
 }
 
-export function Atelier({ text }: Props) {
+export function Atelier({ text, night }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [photo, setPhoto] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -78,7 +79,7 @@ export function Atelier({ text }: Props) {
     <section className="atelier" id="about" aria-label={text("Рабочий стол ателье", "Atelier desktop", "Ательенин иш тактасы")}>
       <div className="desktop-surface">
         <h1 className="sr-only">{text("Диджитал-ателье AICHU", "AICHU digital atelier", "AICHU дижитал ательеси")}</h1>
-        <AtelierPortrait />
+        {!night && <AtelierPortrait />}
         <div id="portfolio" className="desktop-projects" role="group" aria-label={text("Папки проектов", "Project folders", "Долбоор папкалары")}>
           {projects.map((item, index) => (
             <DeskItem key={item.name} id={item.name} className="folder-slot" hidden={removed.includes(item.name)} onTrash={() => updateTrash([...removed, item.name])}>

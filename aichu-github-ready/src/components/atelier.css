@@ -139,3 +139,21 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   .desk-app-slot:has(> [data-desk-id="computer"]), .desk-app-slot:has(> [data-desk-id="trash"]), .desk-app-slot:has(> [data-desk-id="notes"]) { --item-height:93px; height:var(--item-height) }
   [data-desk-id="computer"] .desk-glyph, [data-desk-id="trash"] .desk-glyph, [data-desk-id="notes"] .desk-glyph { width:60px; height:60px; flex-shrink:0; object-fit:contain }
 }
+
+html:has(.aichu-night) { --atelier-background:#08132b }
+.aichu-night .desktop-surface {
+  background:var(--atelier-background) url("../assets/atelier/night-wallpaper.jpg") center / contain no-repeat;
+  aspect-ratio:16 / 9;
+}
+.aichu-night .desk-shortcut,.aichu-night > footer { color:#f0f4ff }
+.aichu-night .desk-shortcut span { text-shadow:0 1px 3px #041027,0 0 7px #041027 }
+.aichu-night .atelier :focus-visible { outline-color:#b9dafb }
+.aichu-night footer button:hover { color:white }
+@media(max-width:860px) {
+  .aichu-night .desktop-surface { aspect-ratio:auto; overflow:clip; background-image:none }
+  /* Only the right side of the wallpaper is visible on the compact desktop. */
+  .aichu-night .desktop-surface::before {
+    content:""; position:absolute; inset:0 0 0 -80%; z-index:-1; pointer-events:none;
+    background:url("../assets/atelier/night-wallpaper.jpg") right center / cover no-repeat;
+  }
+}
