@@ -4,7 +4,7 @@ import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaCo
 import LiquidNavbar from "@/components/ui/liquid-glass-navbar"
 import SocialTooltip from "@/components/ui/social-media"
 import { ApplicationRequestError, createApplicationEmail, normalizeApplicationPhone, sendApplicationRequest } from "./lib/application"
-import { Home, Mail, Phone, MessageCircle, Send, Instagram, AtSign, Sun, Moon, Globe2 } from "lucide-react"
+import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Sun, Moon, Globe2 } from "lucide-react"
 
 const translations: Record<string, [string, string]> = {"Портфолио":["Portfolio","Портфолио"]}
 
@@ -239,9 +239,7 @@ export default function App() {
             compact={true}
             tone="light"
             sound={false}
-            items={[
-              { label: language === "ru" ? "Главная" : language === "ky" ? "Башкы бет" : "Home", href: "#top", icon: <Home size={18} strokeWidth={1.8} />, fx: "glow" },
-            ]}
+            items={[]}
             endContent={
               <>
                 <details ref={contactMenuRef} className="nimbus-language relative">

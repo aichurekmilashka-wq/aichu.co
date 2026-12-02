@@ -173,6 +173,7 @@ export function LiquidNavbar({
 }: LiquidNavbarProps) {
   const [inner, setInner] = React.useState(defaultActive)
   const current = active ?? inner
+  const hasItems = items.length > 0
   const navRef = React.useRef<HTMLElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const dropRef = React.useRef<HTMLSpanElement>(null)
@@ -356,6 +357,7 @@ export function LiquidNavbar({
 
   React.useEffect(() => {
     const s = st.current
+    if (!hasItems) return
     s.reduce = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     const cv = canvasRef.current
     s.glc = cv ? initGL(cv) : null
@@ -380,7 +382,7 @@ export function LiquidNavbar({
       s.raf = 0
       void audio.current?.close()
     }
-  }, [loop])
+  }, [loop, hasItems])
   React.useLayoutEffect(() => { measure() }, [measure, items.length, compact])
   const measureRef = React.useRef(measure)
   measureRef.current = measure
@@ -397,7 +399,7 @@ export function LiquidNavbar({
     if (navRef.current) ro.observe(navRef.current)
     return () => ro.disconnect()
   }, [])
-  React.useEffect(() => { loop() }, [tone, loop])
+  React.useEffect(() => { if (hasItems) loop() }, [tone, loop, hasItems])
 
   const local = (clientX: number, clientY: number) => {
     const r = navRef.current!.getBoundingClientRect()
@@ -472,15 +474,17 @@ export function LiquidNavbar({
       data-gl={gl}
       data-compact={compact === undefined ? undefined : String(compact)}
       aria-label={ariaLabel}
-      onKeyDown={onKeyDown}
-      onPointerMove={onMove}
-      onPointerLeave={() => { st.current.mouse.on = false; loop() }}
-      onPointerDown={(e) => { const p = local(e.clientX, e.clientY); ripple(p.x, p.y, .8) }}
+      onKeyDown={hasItems ? onKeyDown : undefined}
+      onPointerMove={hasItems ? onMove : undefined}
+      onPointerLeave={hasItems ? () => { st.current.mouse.on = false; loop() } : undefined}
+      onPointerDown={hasItems ? (e) => { const p = local(e.clientX, e.clientY); ripple(p.x, p.y, .8) } : undefined}
       style={style}
     >
       <span className="nimbus-glass" aria-hidden="true" />
-      <canvas className="nimbus-water" ref={canvasRef} aria-hidden="true" />
-      <span className="nimbus-drop" ref={dropRef} aria-hidden="true" />
+      {hasItems && <>
+        <canvas className="nimbus-water" ref={canvasRef} aria-hidden="true" />
+        <span className="nimbus-drop" ref={dropRef} aria-hidden="true" />
+      </>}
       {items.map((item, i) => {
         const kind = item.fx ?? "pop"
         const playing = fx.i === i && kind !== "none"
