@@ -22,10 +22,10 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 }
 .project-kind { font-family:"IBM Plex Mono",ui-monospace,monospace }
 .atelier-portrait { grid-area:1 / 1 / 2 / -1; align-self:end; display:block; width:var(--portrait-width); height:auto; pointer-events:none }
-.desktop-projects { position:relative; grid-area:1 / 2; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.5rem,1.3vw,1.8rem) }
+.desktop-projects { grid-area:1 / 2; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.5rem,1.3vw,1.8rem) }
 .desktop-file { justify-self:center; width:clamp(138px,14vw,200px); aspect-ratio:.8; min-width:0 }
-.desktop-file:first-child { transform:translateX(12%) perspective(620px) rotateY(-16deg) rotateX(7deg) rotateZ(5deg) scale(.86) }
-.desktop-file:nth-child(2) { transform:translateX(-11%) perspective(620px) rotateY(10deg) rotateX(-3deg) rotateZ(-5deg) }
+.folder-slot:first-child .desktop-file { transform:translateX(12%) perspective(620px) rotateY(-16deg) rotateX(7deg) rotateZ(5deg) scale(.86) }
+.folder-slot:nth-child(2) .desktop-file { transform:translateX(-11%) perspective(620px) rotateY(10deg) rotateX(-3deg) rotateZ(-5deg) }
 .atelier button:focus-visible,.atelier a:focus-visible { outline:2px solid #536a74; outline-offset:3px }
 .project-window {
   --lookbook-height:clamp(390px,74svh,780px); position:fixed; inset:0; margin:auto; padding:0;
@@ -65,8 +65,8 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
   }
   .desktop-file { width:clamp(86px,26vw,114px) }
   .desktop-file .ffl-rig { transform:scale(.5) }
-  .desktop-file:first-child { transform:perspective(620px) rotateY(-16deg) rotateZ(5deg) scale(.86) }
-  .desktop-file:nth-child(2) { transform:perspective(620px) rotateY(10deg) rotateZ(-5deg) }
+  .folder-slot:first-child .desktop-file { transform:perspective(620px) rotateY(-16deg) rotateZ(5deg) scale(.86) }
+  .folder-slot:nth-child(2) .desktop-file { transform:perspective(620px) rotateY(10deg) rotateZ(-5deg) }
   .project-window { width:100%; max-height:100dvh; --lookbook-height:clamp(320px,min(153vw,83svh),850px) }
 }
 
@@ -76,3 +76,49 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 }
 .masaka-cover .ffl-head,.masaka-cover .ffl-foot { color:#482d23 }
 .masaka-cover .ffl-spine { background:linear-gradient(90deg,#fff0e3,#dfac92 32%,#ffe8d6 38%,#e5af93 68%,#facbb0) }
+
+.folder-slot { --item-width:clamp(138px,14vw,200px); aspect-ratio:.8 }
+.desk-app-slot { --item-width:clamp(80px,7vw,100px); height:90px }
+.desk-slot { width:var(--item-width); justify-self:center }
+.desk-item { position:relative; width:var(--item-width); touch-action:none; user-select:none; -webkit-user-select:none }
+.desk-item[hidden] { display:none }
+.desk-item.is-placed {
+  position:absolute; z-index:3;
+  left:calc(8px + (100% - var(--item-width) - 16px) * var(--desk-x));
+  top:calc(8px + (100% - var(--item-height) - 16px) * var(--desk-y));
+}
+.folder-slot { --item-height:calc(var(--item-width) * 1.25) }
+.desk-app-slot { --item-height:90px }
+.desk-item.is-moving { z-index:9 }
+.desk-item.is-moving button { cursor:grabbing }
+.desk-apps { grid-area:1 / 3; justify-self:end; margin-right:clamp(1rem,4vw,5rem); display:grid; gap:.3rem }
+.desk-shortcut {
+  width:100%; height:var(--item-height); display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; background:transparent; color:#344448; border:0; border-radius:12px; cursor:pointer;
+  font:500 .75rem/1.2 Inter,Arial,sans-serif; text-align:center;
+}
+.desk-glyph { width:48px; height:48px; overflow:visible; filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 3px 2px #31465038) }
+.desk-shortcut:hover .desk-glyph,.desk-shortcut:focus-visible .desk-glyph { filter:drop-shadow(0 1px 0 white) drop-shadow(0 4px 4px #31465055) }
+.desk-window {
+  position:fixed; inset:0; margin:auto; padding:0; width:min(340px,92vw); max-height:80dvh;
+  background:linear-gradient(145deg,#fffffff5,#e2eceef5); color:#26383d; border:1px solid #fff; border-radius:14px;
+  box-shadow:inset 0 0 0 1px #89989b55,0 20px 70px #26383d40;
+}
+.desk-window::backdrop { background:#26383d38 }
+.desk-title { display:flex; justify-content:space-between; align-items:center; padding:4px 8px 4px 18px; border-bottom:1px solid #acb9bc80 }
+.desk-title h2 { font-size:1rem; font-weight:600 }
+.desk-title button,.desk-action { display:inline-flex; justify-content:center; align-items:center; min-height:44px; gap:.55rem }
+.desk-title button { width:44px }
+.desk-body { display:grid; gap:.7rem; padding:18px }
+.desk-action,.desk-cards button { border:1px solid #aebfc2; background:#ffffffab; border-radius:8px }
+.desk-body textarea { width:100%; min-height:170px; padding:12px; background:#fffdf6; border:1px solid #b5c2c3; border-radius:8px; resize:vertical }
+.desk-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+.desk-cards button { height:48px; color:#584567; font-size:1.35rem }
+.desk-cards button:disabled { background:#d8e4dc; color:#485f4d }
+@media(max-width:860px) {
+  .desktop-surface { min-height:clamp(360px,65svh,640px); grid-template-rows:auto auto; align-content:center; row-gap:clamp(1rem,5svh,3rem) }
+  .folder-slot { --item-width:clamp(86px,26vw,114px) }
+  .desk-apps { grid-area:2 / 1; justify-self:center; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(84%,350px); gap:.4rem 1rem }
+  .desk-app-slot { --item-width:96px; --item-height:73px; height:var(--item-height) }
+  .desk-glyph { width:40px; height:40px }
+}

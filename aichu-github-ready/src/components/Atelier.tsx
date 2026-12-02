@@ -1,3 +1,5 @@
+import { DeskItem, readDeskValue, saveDeskValue } from "./DeskItem"
+import { DesktopApps } from "./DesktopApps"
 import AtelierPortrait from "./AtelierPortrait"
 import FrostedFolderLookbook from "@/components/ui/frosted-folder-lookbook"
 import { useEffect, useRef, useState } from "react"
@@ -53,6 +55,20 @@ export function Atelier({ text }: Props) {
       ],
     },
   ]
+  const [removed, setRemoved] = useState<string[]>(() => {
+    try {
+      const ids = JSON.parse(readDeskValue("trash") || "[]")
+      return projects.map(item => item.name).filter(name => Array.isArray(ids) && ids.includes(name))
+    } catch { return [] }
+  })
+  function updateTrash(next: string[]) {
+    setRemoved(next)
+    saveDeskValue("trash", JSON.stringify(next))
+  }
+  function launch(index: number) {
+    setPhoto(null)
+    setSelected(index)
+  }
   const project = selected === null ? null : projects[selected]
   useEffect(() => {
     if (selected !== null) dialog.current?.showModal()
@@ -65,14 +81,18 @@ export function Atelier({ text }: Props) {
         <AtelierPortrait />
         <div id="portfolio" className="desktop-projects" role="group" aria-label={text("Папки проектов", "Project folders", "Долбоор папкалары")}>
           {projects.map((item, index) => (
-            <div key={item.name} className="desktop-file">
+            <DeskItem key={item.name} id={item.name} className="folder-slot" hidden={removed.includes(item.name)} onTrash={() => updateTrash([...removed, item.name])}>
+              <div className="desktop-file">
               <FrostedFolderLookbook title={item.name} subtitle={item.format} line="" footer="AICHU" wordmark={item.name}
                 sheets={item.sheets} tint={item.tint} className={item.coverClass} height="100%" background="transparent"
                 openLabel={text("Открыть папку", "Open folder", "Папканы ачуу")}
-                onLaunch={() => { setPhoto(null); setSelected(index) }} />
-            </div>
+                onLaunch={() => launch(index)} />
+              </div>
+            </DeskItem>
           ))}
         </div>
+        <DesktopApps text={text} projects={projects.map(item => item.name)} removed={removed}
+          restore={name => updateTrash(removed.filter(id => id !== name))} launch={launch}/>
       </div>
       <dialog ref={dialog} className="project-window" aria-labelledby="window-name" onClose={() => { setSelected(null); setPhoto(null) }}
         onClick={event => { if (event.target === dialog.current) dialog.current.close() }}>
