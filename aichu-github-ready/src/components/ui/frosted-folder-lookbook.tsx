@@ -107,7 +107,7 @@ function layoutFor(width: number, height: number, count: number, launcher: boole
   const via = compact
     ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 }
     : { x: jaw.x + (rest.x - jaw.x) * 0.85, y: jaw.y }
-  return { width, compact, padding, cy, fw, fh, closed, pw, ph, cards, bcW, jaw, rest, via }
+  return { width, compact, padding, cy, fw, fh, closed, pw, ph, cards, bcW, jaw, rest, via, desktopLauncher }
 }
 
 type Layout = ReturnType<typeof layoutFor>
@@ -492,7 +492,10 @@ export function FrostedFolderLookbook({
           </div>
           <div className="ffl-spine" style={{ width: `${SPINE * 100}%` }} aria-hidden="true" />
           <svg ref={clipRef} className="ffl-bclip" viewBox="0 0 120 64" width={bcW} height={bcW * (64 / 120)}
-            style={{ marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120) }}
+            style={layout?.desktopLauncher ? {
+              position: "absolute", left: fw - bcW * (104 / 120), top: fh * 0.415 - bcW * (32 / 120),
+              margin: 0, width: bcW, height: bcW * (64 / 120),
+            } : { marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120) }}
             aria-hidden="true">
             <defs>
               <linearGradient id={id + "w"} x1="0" y1="0" x2="0" y2="1">
