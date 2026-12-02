@@ -65,7 +65,7 @@ const STACK = [
 ]
 const SPREAD_R = [-3, 1.6, -1.4, 2.8]
 
-function layoutFor(width: number, height: number, count: number, launcher: boolean) {
+function layoutFor(width: number, height: number, count: number, launcher: boolean, desktopLauncher: boolean) {
   const compact = width < 700
   const gutter = compact ? 16 : width < 1100 ? 40 : 56
   const padding = compact ? 12 : 20
@@ -95,7 +95,10 @@ function layoutFor(width: number, height: number, count: number, launcher: boole
       r: SPREAD_R[i] * (compact ? 0.5 : 1),
     }
   })
-  const bcW = fw * (compact ? 0.24 : 0.27)
+  // Desktop project folders were reduced to 80%; preserve the original binder-clip size.
+  // Its jaw remains attached to the right edge at the original 41.5% height.
+  const clipFolderWidth = desktopLauncher ? Math.round(fh * ASPECT / 0.8) : fw
+  const bcW = clipFolderWidth * (compact ? 0.24 : 0.27)
   const jaw = { x: closed.x + fw - bcW * (8 / 120), y: closed.y + fh * 0.415 }
   const spreadBottom = cy + (rows * ph + (rows - 1) * gap) / 2
   const rest = compact
@@ -303,7 +306,7 @@ export function FrostedFolderLookbook({
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       if (width < 10 || height < 10) return
-      const measured = layoutFor(width, height, count, launcher)
+      const measured = layoutFor(width, height, count, launcher, launcher && window.matchMedia("(min-width: 861px)").matches)
       m.layout = measured
       if (m.state.prints.length !== count) m.state = restState(count, m.open)
       setLayout(measured)
