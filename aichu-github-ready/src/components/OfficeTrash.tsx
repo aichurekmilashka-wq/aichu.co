@@ -5,7 +5,7 @@ type World = { height:number; floor:number; scale:number; home:number; bin:Body;
 type Grab = { index:number; pointer:number; dx:number; dy:number; x:number; y:number; time:number }
 const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi,n))
 function makeWorld(mobile:boolean):World {
-  const scale=mobile?1.42:1, floor=mobile?1085:515, home=mobile?940:850
+  const scale=mobile?1.42:1, floor=mobile?1085:490, home=mobile?915:850
   return {height:mobile?1238.16:562.8, floor,scale,home,bin:{x:home,y:floor-37*scale,vx:0,vy:0,angle:0,spin:0,size:37*scale,inside:false},papers:Array.from({length:5},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(8+i%3)*scale,inside:true}))}
 }
 function binExtent(b:Body,s:number) {
@@ -103,7 +103,7 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
   const reset=()=>{world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
   void frame
-  return <svg ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
+  return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
       <linearGradient id={id+"metal"} x1="0" x2="1"><stop stopColor="#17191a"/><stop offset=".26" stopColor="#6d7071"/><stop offset=".48" stopColor="#252728"/><stop offset=".78" stopColor="#111314"/><stop offset="1" stopColor="#5a5d5e"/></linearGradient>
       <linearGradient id={id+"shade"}><stop stopColor="#141414" stopOpacity=".45"/><stop offset=".46" stopColor="#141414" stopOpacity=".02"/><stop offset="1" stopColor="#000" stopOpacity=".56"/></linearGradient>
@@ -115,7 +115,7 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${s})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
       <ellipse cx="0" cy="-29" rx="26" ry="8" fill="#242627" stroke="#333637" strokeWidth="1.5"/>
-      <path d="M-26 -29L-20 30Q0 41 20 30L26 -29Z" fill="#343738" fillOpacity=".18"/>
+      <path d="M-26 -29L-20 30Q0 41 20 30L26 -29Z" fill="#343738" fillOpacity=".35"/>
       <g clipPath={`url(#${id}body)`}>
         <rect x="-27" y="-30" width="54" height="68" fill={`url(#${id}mesh)`}/>
         {w.papers.filter(p=>p.inside).map((_,i)=><path key={i} d="M-8 -4L-3 -8 3 -6 8 -1 4 5 -4 7 -9 2Z" transform={`translate(${(i-2)*7} ${17-(i%2)*6}) rotate(${i*35})`} fill="#dedbd6" stroke="#aaa9a5" strokeWidth=".55"/>)}
@@ -131,5 +131,5 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       <path d="M-6 -8L-2 -2 4 -9M-2 -2L-3 7M-2 -2L8 3M-8 4L-2 -2 3 8" stroke="#bab9b4" strokeWidth=".65" fill="none"/>
       <path className="office-trash-outline" d="M-9 -3L-6 -8 -1 -7 4 -9 9 -3 8 3 3 8 -3 7 -8 4Z" stroke="#fff" strokeWidth="2" fill="none"/>
     </g>)}
-  </svg>
+  </svg></div>
 }

@@ -11,7 +11,8 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 }
 
 .office-scene { position:relative; isolation:isolate; overflow:hidden; }
-.office-trash-layer { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; z-index:1; }
+.office-trash-overlay { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+.office-trash-overlay > .office-trash-layer { display:block; position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .office-trash-object { pointer-events:all; cursor:grab; touch-action:none; outline:none; }
 .office-trash-layer.is-dragging { touch-action:none; cursor:grabbing; }
 .office-trash-layer.is-dragging .office-trash-object { cursor:grabbing; }
