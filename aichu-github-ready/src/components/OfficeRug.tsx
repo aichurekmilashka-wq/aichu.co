@@ -45,9 +45,8 @@ type Props = {
 
 type Gesture = {
   pointer:number
-  kind:"slide" | "roll" | number
+  kind:"roll" | number
   start:Point
-  offset:Point
   amount:number
   moved:boolean
 }
@@ -57,7 +56,6 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
   const surface=useRef<HTMLDivElement>(null)
   const dustPointer=useRef<number | undefined>(undefined)
   const [dustDrag,setDustDrag]=useState<{ patch:number; point:Point }>()
-  const [offset,setOffset]=useState<Point>({x:0,y:0})
   const [corner,setCorner]=useState(2)
   const [lift,setLift]=useState(0)
   const [roll,setRoll]=useState(0)
@@ -74,15 +72,12 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
   const open=lift>.62
   const dropPoint=mix(fold.corner,mix(fold.before,fold.after,.5),.58)
 
-  const box=surface.current
-  const offsetInRug=box ? {x:offset.x/box.offsetWidth*600,y:offset.y/box.offsetHeight*200}:{x:0,y:0}
-  const exposedPaper=paperSpot && {x:paperSpot.x-offsetInRug.x,y:paperSpot.y-offsetInRug.y}
-  const paperVisible=hasPaper&&exposedPaper&&!contains(flat,exposedPaper)
+  const paperVisible=hasPaper&&paperSpot&&!contains(flat,paperSpot)
 
   useLayoutEffect(()=>{
     if(!hasPaper) setPaperSpot(undefined)
-    else if(!paperSpot) setPaperSpot({x:dropPoint.x+offsetInRug.x,y:dropPoint.y+offsetInRug.y})
-  },[hasPaper,paperSpot,dropPoint.x,dropPoint.y,offsetInRug.x,offsetInRug.y])
+    else if(!paperSpot) setPaperSpot({x:dropPoint.x,y:dropPoint.y})
+  },[hasPaper,paperSpot,dropPoint.x,dropPoint.y])
 
   function dustPoint(event:PointerEvent<SVGGElement>) {
     const rect=surface.current!.getBoundingClientRect()
@@ -123,7 +118,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
       setCorner(kind)
       setLift(amount)
     }else if(kind==="roll") setLift(0)
-    gesture.current={pointer:event.pointerId,kind,start:{x:event.clientX,y:event.clientY},offset,amount,moved:false}
+    gesture.current={pointer:event.pointerId,kind,start:{x:event.clientX,y:event.clientY},amount,moved:false}
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
@@ -134,14 +129,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
     const dx=event.clientX-current.start.x,dy=event.clientY-current.start.y
     if(Math.hypot(dx,dy)>4) current.moved=true
     if(!current.moved) return
-    if(current.kind==="slide"){
-      const scene=rugBox.parentElement!.getBoundingClientRect()
-      const rect=rugBox.getBoundingClientRect()
-      setOffset({
-        x:clamp(current.offset.x+dx,offset.x+scene.left-rect.left,offset.x+scene.right-rect.right),
-        y:clamp(current.offset.y+dy,offset.y+scene.top+scene.height*.35-rect.top,offset.y+scene.bottom-rect.bottom),
-      })
-    }else if(current.kind==="roll"){
+    if(current.kind==="roll"){
       setRoll(clamp(current.amount-dy/(rugBox.clientHeight*.85),0,1))
     }else{
       const directionX=current.kind===0||current.kind===3?1:-1
@@ -154,7 +142,6 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
     const current=gesture.current
     if(current?.pointer!==event.pointerId) return
     gesture.current=null
-    if(current.kind==="slide") return
     const rolling=current.kind==="roll"
     const amount=rolling?roll:lift
     const next=event.type!=="pointerup"?current.amount:current.moved?Number(amount>.36):Number(current.amount<.65)
@@ -175,7 +162,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
   ]
   const bindings={onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}
 
-  return <div ref={surface} className="office-rug" style={{marginLeft:offset.x,marginBottom:-offset.y}}>
+  return <div ref={surface} className="office-rug">
     <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label={text("Ковёр","Rug","Килем")}>
       <defs>
         <clipPath id={id}><polygon points={points(flat)}/></clipPath>
@@ -206,10 +193,10 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
       </defs>
       <polygon points={points(flat)} transform="translate(0 3)" fill="#584038" opacity=".19"/>
       <g clipPath={`url(#${id}uncovered)`}>
-        <g transform={`translate(${-offsetInRug.x} ${-offsetInRug.y})`} clipPath={`url(#${id}dust-floor)`}>
+        <g clipPath={`url(#${id}dust-floor)`}>
           {dustPatches.map(({x,y,angle,scale},index)=>{
             if(collectedDust.has(index)) return null
-            const exposed=!contains(flat,{x:x-offsetInRug.x,y:y-offsetInRug.y})
+            const exposed=!contains(flat,{x,y})
             return <g key={index} data-rug-dust={index} className="office-rug-dust"
               role="button" tabIndex={exposed?0:-1}
               aria-label={text("Комочек пыли. Перетащить в урну","Dust clump. Move to the wastebasket","Чаң. Челекке жылдыруу")}
@@ -257,18 +244,6 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
     </svg>
     {dustDrag && <img className="office-rug-dust-dragged" src={dust} alt="" draggable={false}
       style={positionAt(dustDrag.point)} />}
-    <button type="button" className="office-rug-slide"
-      aria-label={text("Сдвинуть ковёр","Move the rug","Килемди жылдыруу")}
-      onPointerDown={event=>start(event,"slide")} {...bindings}
-      onKeyDown={event=>{
-        const step:Record<string,Point>={ArrowLeft:{x:-12,y:0},ArrowRight:{x:12,y:0},ArrowUp:{x:0,y:-12},ArrowDown:{x:0,y:12}}
-        const delta=step[event.key]
-        const scene=surface.current?.parentElement
-        if(!delta||!scene) return
-        event.preventDefault()
-        setOffset({x:clamp(offset.x+delta.x,-scene.clientWidth*.07,scene.clientWidth*.08),
-          y:clamp(offset.y+delta.y,-scene.clientHeight*.25,scene.clientHeight*.06)})
-      }}/>
     {corners.map((point,index)=><button key={index} type="button" className="office-rug-corner"
       style={positionAt(index===corner&&open?mix(fold.tip,mix(fold.before,fold.after,.5),.25):mix(point,{x:300,y:100},.1))}
       aria-expanded={index===corner&&open}
@@ -282,7 +257,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
       onClick={event=>{if(event.detail===0){setLift(0);settle(setRoll,roll,Number(roll<.65))}}}/>
     {open&&!hasPaper && <button className="office-rug-underneath" type="button" ref={dropZone} disabled
       style={positionAt(dropPoint)} aria-hidden="true"/>}
-    {paperVisible && <button className="office-rug-underneath" type="button" style={positionAt(exposedPaper)}
+    {paperVisible && <button className="office-rug-underneath" type="button" style={positionAt(paperSpot)}
       aria-label={text("Достать бумагу из-под ковра","Retrieve the paper from under the rug","Килемдин астындагы кагазды алуу")}
       onClick={event=>{
         const rect=event.currentTarget.getBoundingClientRect()

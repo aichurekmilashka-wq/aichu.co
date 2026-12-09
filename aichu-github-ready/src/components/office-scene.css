@@ -67,15 +67,6 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 }
 .office-rug svg { display:block; width:100%; height:100%; overflow:visible; }
 .office-rug button { position:absolute; border:0; background:transparent; padding:0; }
-.office-rug-slide {
-  left:14%;
-  top:20%;
-  width:72%;
-  height:58%;
-  pointer-events:auto;
-  cursor:move;
-  touch-action:none;
-}
 .office-rug-corner, .office-rug-roll, .office-rug-underneath {
   transform:translate(-50%,-50%);
   pointer-events:auto;
