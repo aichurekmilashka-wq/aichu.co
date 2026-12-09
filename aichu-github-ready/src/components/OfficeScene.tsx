@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
+import framedLandscape from "@/assets/atelier/office-framed-landscape.webp"
 import desk from "@/assets/atelier/office-desk.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
@@ -95,6 +96,8 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
+      <img className="office-framed-landscape" src={framedLandscape} width={840} height={530} draggable={false}
+        alt={text("Пейзаж в винтажной золочёной раме", "Landscape in a vintage gilded frame", "Эски алтын жалатылган алкактагы пейзаж")} />
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
