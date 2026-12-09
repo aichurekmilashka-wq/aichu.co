@@ -115,3 +115,25 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   transform:translate(-50%,-50%);
   pointer-events:none;
 }
+
+.office-desk {
+  position:absolute;
+  left:23%;
+  bottom:12%;
+  width:51%;
+  pointer-events:none;
+}
+.office-desk::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 -.55em;
+  height:1.2em;
+  background:
+    radial-gradient(ellipse at 4% 50%,rgb(26 15 9 / .42),transparent 5%),
+    radial-gradient(ellipse at 96% 50%,rgb(26 15 9 / .42),transparent 5%);
+}
+.office-desk img { position:relative; }
+@media (max-width:640px) {
+  .office-desk { left:15.5%; bottom:16%; width:66%; }
+  .office-desk::before { inset:auto 0 -.2em; height:.5em; }
+}

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
+import desk from "@/assets/atelier/office-desk.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import OfficeRug from "./OfficeRug"
@@ -97,6 +98,10 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
+      <div className="office-desk">
+        <img src={desk} width={1600} height={612} draggable={false}
+          alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
+      </div>
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
         initialLeft={slippers.left} onDeposit={depositSlipper}
         alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />}
