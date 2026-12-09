@@ -7,19 +7,34 @@ import foil from "@/assets/atelier/litter-foil.webp"
 import binPhoto from "@/assets/atelier/office-trash.webp"
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 
-const litter = [wrapper, yogurt, noodles, fries, paper, foil]
+// Opaque bounds in the 144px sprites, measured without transparent margins.
+const litter = [
+  { image:wrapper, bounds:[6,44,131,62] },
+  { image:yogurt, bounds:[15,3,110,134] },
+  { image:noodles, bounds:[4,9,129,126] },
+  { image:fries, bounds:[18,3,126,133] },
+  { image:paper, bounds:[0,1,140,139] },
+  { image:foil, bounds:[7,12,135,119] },
+]
 
 type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
 type World = { height:number; floor:number; scale:number; home:number; bin:Body; papers:Body[] }
 type Grab = { index:number; pointer:number; dx:number; dy:number; x:number; y:number; time:number }
 const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi,n))
 function makeWorld(mobile:boolean):World {
-  const scale=mobile?1.42:1, floor=mobile?1085:490, home=mobile?915:850
+  const scale=mobile?1.42:1, floor=mobile?1085:520, home=mobile?915:850
   return {height:mobile?1238.16:562.8, floor,scale,home,bin:{x:home,y:floor-37*scale,vx:0,vy:0,angle:0,spin:0,size:37*scale,inside:false},papers:Array.from({length:litter.length},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(11+i%3)*scale,inside:true}))}
 }
 function binExtent(b:Body,s:number) {
   const a=b.angle*Math.PI/180
   return Math.abs(Math.cos(a))*37*s+Math.abs(Math.sin(a))*26*s
+}
+function litterExtent(body:Body, index:number) {
+  const [x,y,width,height]=litter[index].bounds
+  const angle=body.angle*Math.PI/180
+  const sin=Math.sin(angle), cos=Math.cos(angle)
+  const center=(x+width/2-72)*sin+(y+height/2-72)*cos
+  return (center+Math.hypot(width/2*sin,height/2*cos))*body.size/64.8
 }
 function spill(w:World) {
   w.papers.forEach((p,i)=>{
@@ -69,9 +84,10 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       }
       w.papers.forEach((p,i)=>{
         if(p.inside||g?.index===i)return
-        if(p.y+p.size<w.floor-.2||Math.abs(p.vy)>2||Math.abs(p.vx)>1||Math.abs(p.spin)>2){
+        if(p.y+litterExtent(p,i)<w.floor-.2||Math.abs(p.vy)>2||Math.abs(p.vx)>1||Math.abs(p.spin)>2){
           changed=true;p.vy+=760*s*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt
-          if(p.y+p.size>=w.floor){p.y=w.floor-p.size;p.vy=p.vy>40*s?-p.vy*.24:0;p.vx*=.88;p.spin*=.84;if(Math.abs(p.vx)<2)p.vx=0;if(Math.abs(p.spin)<3)p.spin=0}
+          const extent=litterExtent(p,i)
+          if(p.y+extent>=w.floor){p.y=w.floor-extent;p.vy=p.vy>40*s?-p.vy*.24:0;p.vx*=.88;p.spin*=.84;if(Math.abs(p.vx)<2)p.vx=0;if(Math.abs(p.spin)<3)p.spin=0}
           if(p.x<p.size||p.x>1000-p.size){p.x=clamp(p.x,p.size,1000-p.size);p.vx*=-.3}
         }
       })
@@ -94,7 +110,7 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     const g=grab.current;if(!g||g.pointer!==e.pointerId)return
     const w=world.current,p=g.index===-1?w.bin:w.papers[g.index],q=point(e),now=performance.now(),dt=Math.max((now-g.time)/1000,.016)
     const s=w.scale,edge=g.index===-1?28*s:p.size
-    const x=clamp(q.x-g.dx,edge,1000-edge),y=clamp(q.y-g.dy,g.index===-1?39*s:edge,w.floor-(g.index===-1?binExtent(p,s):edge))
+    const x=clamp(q.x-g.dx,edge,1000-edge),y=clamp(q.y-g.dy,g.index===-1?39*s:edge,w.floor-(g.index===-1?binExtent(p,s):litterExtent(p,g.index)))
     p.vx=clamp((x-g.x)/dt,-900*s,900*s);p.vy=clamp((y-g.y)/dt,-900*s,900*s);p.x=x;p.y=y
     if(g.index===-1){p.angle=clamp(p.vx*.045,-22,22);p.spin=0}
     g.x=x;g.y=y;g.time=now;render()
@@ -119,9 +135,12 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".18"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
     </defs>
     <ellipse cx={b.x} cy={w.floor-.5*s} rx={20*s} ry={2.8*s} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b,s))/250,.1,1)} pointerEvents="none"/>
+    {w.papers.map((p,i)=>!p.inside && <ellipse key={i} className="office-litter-shadow"
+      cx={p.x} cy={w.floor} rx={p.size*.85} ry={p.size*.22} fill={`url(#${id}shadow)`}
+      opacity={clamp(1-(w.floor-p.y-litterExtent(p,i))/(45*s),0,1)} pointerEvents="none"/>)}
     <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${s})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
-      {w.papers.map((p,i)=>p.inside && <image key={i} href={litter[i]} x={-18+(i%3)*9} y={5+Math.floor(i/3)*9} width="19" height="19" pointerEvents="none"/> )}
+      {w.papers.map((p,i)=>p.inside && <image key={i} href={litter[i].image} x={-18+(i%3)*9} y={5+Math.floor(i/3)*9} width="19" height="19" pointerEvents="none"/> )}
       <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
 
       <ellipse cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#383838" strokeWidth="1.25" pointerEvents="none"/>
@@ -129,7 +148,7 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     </g>
     {w.papers.map((p,i)=>p.inside?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
       <rect x="-12" y="-12" width="24" height="24" fill="transparent"/>
-      <image href={litter[i]} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
+      <image href={litter[i].image} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
     </g>)}
   </svg></div>
 }
