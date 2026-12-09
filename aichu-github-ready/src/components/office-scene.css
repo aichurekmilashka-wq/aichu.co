@@ -5,15 +5,9 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header { background-colo
   display:block;
   max-width:1536px;
   margin-inline:auto;
-  container-type:inline-size;
 }
 .office-scene img {
   display:block;
   width:100%;
-  height:min(66.6667cqw, max(44cqw, calc(100svh - 70px)));
-  object-fit:cover;
-  object-position:center bottom;
-}
-@media (max-width:640px) {
-  .office-scene img { height:auto; aspect-ratio:960 / 914 }
+  height:auto;
 }

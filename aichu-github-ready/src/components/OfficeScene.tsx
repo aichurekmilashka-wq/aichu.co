@@ -9,12 +9,12 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
       <picture>
-        <source media="(max-width: 640px)" srcSet={mobileOffice} width={960} height={914} />
+        <source media="(max-width: 640px)" srcSet={mobileOffice} width={1024} height={1024} />
         <img src={office} width={1536} height={1024} fetchPriority="high"
           alt={text(
-            "Айчурек пишет за деревянным столом, сидя в красном бархатном кресле. Рядом с блокнотом лежит калькулятор.",
-            "Aichurek sits in a red velvet chair, writing at a wooden desk with a calculator beside her notebook.",
-            "Айчүрөк кызыл баркыт креслодо отуруп, жыгач үстөлдө жазып жатат. Дептеринин жанында калькулятор турат."
+            "Айчурек в красном жилете сидит за деревянным столом и держит у уха трубку красного проводного телефона.",
+            "Aichurek wears a red vest and holds a red telephone receiver to her ear while sitting at a wooden desk.",
+            "Кызыл жилет кийген Айчүрөк жыгач үстөлдө отуруп, кызыл телефондун трубкасын кулагына такап турат."
           )} />
       </picture>
     </section>
