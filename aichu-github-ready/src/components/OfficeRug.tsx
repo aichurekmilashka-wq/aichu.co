@@ -111,6 +111,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
 
   function start(event:PointerEvent<HTMLButtonElement>,kind:Gesture["kind"]) {
     if(event.button!==0||gesture.current) return
+    event.preventDefault()
     animation.current?.cancel()
     const amount=kind==="roll"?roll:kind===corner?lift:0
     if(typeof kind==="number"){
@@ -203,6 +204,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
               transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
               onPointerDown={event=>{
                 if(event.button!==0||dustPointer.current!==undefined) return
+                event.preventDefault()
                 dustPointer.current=event.pointerId
                 event.currentTarget.setPointerCapture(event.pointerId)
                 setDustDrag({patch:index,point:dustPoint(event)})

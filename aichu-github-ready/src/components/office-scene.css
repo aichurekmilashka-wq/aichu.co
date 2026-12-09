@@ -11,6 +11,14 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 @media (max-width:640px) {
   .office-scene { aspect-ratio:760 / 941; }
 }
+.office-scene, .office-scene * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.office-scene img, .office-scene svg {
+  -webkit-user-drag:none;
+}
 .office-scene img {
   display:block;
   width:100%;

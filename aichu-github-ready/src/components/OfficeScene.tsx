@@ -20,6 +20,7 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
 
   function grabSlipper(event:PointerEvent<HTMLImageElement>) {
     if (event.button !== 0 || slipperGrab.current) return
+    event.preventDefault()
     const image = event.currentTarget
     const scene = image.parentElement!
     slipperGrab.current = {
@@ -85,7 +86,8 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
   },[])
 
   return (
-    <section id="about" className="office-scene" aria-labelledby="office-title">
+    <section id="about" className="office-scene" aria-labelledby="office-title"
+      onDragStart={event=>event.preventDefault()}>
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
