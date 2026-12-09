@@ -22,11 +22,11 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 
 .office-scene .office-slippers {
   position:absolute;
-  left:40%;
-  bottom:6%;
+  left:32%;
+  bottom:12%;
   width:9.4%;
   pointer-events:none;
 }
 @media (max-width:640px) {
-  .office-scene .office-slippers { left:30%; bottom:10%; width:14%; }
+  .office-scene .office-slippers { left:20%; bottom:15%; width:14%; }
 }
