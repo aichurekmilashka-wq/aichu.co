@@ -138,15 +138,16 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   .office-desk::before { inset:auto 0 -.2em; height:.5em; }
 }
 
-.office-scene .office-framed-landscape {
+.office-scene .office-wall-gallery {
   position:absolute;
   left:48.5%;
-  top:22%;
-  width:18%;
+  top:5%;
+  width:auto;
+  height:41%;
   transform:translateX(-50%);
-  box-shadow:1px 3px 6px rgb(52 34 19 / .2);
+  filter:drop-shadow(1px 2px 2px rgb(52 34 19 / .22));
   pointer-events:none;
 }
 @media (max-width:640px) {
-  .office-scene .office-framed-landscape { top:36%; width:28%; }
+  .office-scene .office-wall-gallery { top:21%; height:33%; }
 }
