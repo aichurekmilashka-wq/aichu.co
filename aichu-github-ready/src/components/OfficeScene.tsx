@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
+import OfficeRug from "./OfficeRug"
 import OfficeTrash, { type SlipperSide, type WastebasketHandle } from "./OfficeTrash"
 
 type SlipperProps = {
@@ -60,6 +61,13 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
 
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
   const basket = useRef<WastebasketHandle>(null)
+  const rugDropZone = useRef<HTMLButtonElement>(null)
+  const [paperHidden,setPaperHidden] = useState(false)
+
+  function isUnderRug(x:number,y:number) {
+    const bounds=rugDropZone.current?.getBoundingClientRect()
+    return !!bounds && x>=bounds.left && x<=bounds.right && y>=bounds.top && y<=bounds.bottom
+  }
   const [slippers,setSlippers] = useState<Partial<Record<SlipperSide,number | "inside">>>({})
 
   function depositSlipper(side:SlipperSide,x:number,y:number) {
@@ -76,13 +84,16 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
+      <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
+        onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
         initialLeft={slippers.left} onDeposit={depositSlipper}
         alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />}
       {slippers.right!=="inside" && <OfficeSlipper side="right" src={rightSlipper}
         initialLeft={slippers.right} onDeposit={depositSlipper}
         alt={text("Правый пушистый тапочек", "Right fluffy slipper", "Оң үлпүлдөк тапочка")} />}
-      <OfficeTrash text={text} ref={basket} onSlipperEjected={ejectSlipper} />
+      <OfficeTrash text={text} ref={basket} onSlipperEjected={ejectSlipper}
+        isUnderRug={isUnderRug} onPaperHidden={setPaperHidden} />
     </section>
   )
 }

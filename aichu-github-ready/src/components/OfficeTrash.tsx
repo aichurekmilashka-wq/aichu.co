@@ -29,26 +29,32 @@ const packagingInBasket = [
   { x:13, y:22, size:17, angle:54 },
 ]
 
+const paperIndex = litter.findIndex(item=>item.image===paper)
 const binSizeMultiplier = 1.15
 const slipperImages = { left:leftSlipper, right:rightSlipper }
 
 export type SlipperSide = keyof typeof slipperImages
-export type WastebasketHandle = { depositSlipper:(side:SlipperSide, x:number, y:number)=>boolean }
+export type WastebasketHandle = {
+  depositSlipper:(side:SlipperSide,x:number,y:number)=>boolean
+  retrievePaper:(x:number,y:number)=>void
+}
 
 type Props = {
   text:(ru:string,en:string,ky:string)=>string
   ref:Ref<WastebasketHandle>
+  isUnderRug:(x:number,y:number)=>boolean
+  onPaperHidden:(hidden:boolean)=>void
   onSlipperEjected:(side:SlipperSide,left?:number)=>void
 }
 
 type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
-type World = { height:number; floor:number; scale:number; home:number; bin:Body; papers:Body[] }
+type World = { height:number; floor:number; scale:number; home:number; paperHidden:boolean; bin:Body; papers:Body[] }
 type Grab = { index:number; pointer:number; dx:number; dy:number; x:number; y:number; time:number }
 const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi,n))
 function makeWorld(mobile:boolean):World {
   const scale=mobile?1.42:1, floor=mobile?1085:520, home=mobile?915:850
   const binSize=37*scale*binSizeMultiplier
-  return {height:mobile?1238.16:562.8, floor,scale,home,bin:{x:home,y:floor-binSize,vx:0,vy:0,angle:0,spin:0,size:binSize,inside:false},papers:Array.from({length:litter.length},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(11+i%3)*scale,inside:true}))}
+  return {height:mobile?1238.16:562.8, floor,scale,home,paperHidden:false,bin:{x:home,y:floor-binSize,vx:0,vy:0,angle:0,spin:0,size:binSize,inside:false},papers:Array.from({length:litter.length},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(11+i%3)*scale,inside:true}))}
 }
 function binExtent(b:Body) {
   const a=b.angle*Math.PI/180
@@ -67,7 +73,7 @@ function spill(w:World) {
     p.inside=false
     p.x=clamp(w.bin.x+(i-2)*9*w.scale,p.size,1000-p.size)
     p.y=Math.max(p.size,w.bin.y-20*w.scale)
-    p.vx=(i-2)*95*w.scale+w.bin.vx*.35
+    p.vx=(i===paperIndex?-320:(i-2)*95)*w.scale+w.bin.vx*.35
     p.vy=-(120+i%3*45)*w.scale
     p.spin=(i%2?1:-1)*(150+i*35)
   })
@@ -80,7 +86,7 @@ function isAtRim(world:World, x:number, y:number) {
   return Math.hypot(x-rimX,y-rimY)<33*scale
 }
 
-export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
+export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPaperHidden}:Props) {
   const svg=useRef<SVGSVGElement>(null)
   const id=useId().replace(/[^a-zA-Z0-9]/g,"")
   const world=useRef<World>(makeWorld(window.matchMedia("(max-width: 640px)").matches))
@@ -99,10 +105,26 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
       render()
       return true
     },
+    retrievePaper(x,y) {
+      const bounds=svg.current?.getBoundingClientRect()
+      const w=world.current
+      if(!bounds?.width||!bounds.height||!w.paperHidden) return
+      const p=w.papers[paperIndex]
+      p.x=clamp((x-bounds.left)*1000/bounds.width,p.size,1000-p.size)
+      p.y=clamp((y-bounds.top)*w.height/bounds.height,p.size,w.floor-litterExtent(p,paperIndex))
+      w.paperHidden=false
+      onPaperHidden(false)
+      render()
+    },
   }))
   useEffect(()=>{
     const mq=window.matchMedia("(max-width: 640px)")
-    const resize=()=>{world.current=makeWorld(mq.matches);grab.current=null;setDragging(false);setFrame(n=>n+1)}
+    const resize=()=>{
+      const paperHidden=world.current.paperHidden
+      world.current=makeWorld(mq.matches)
+      world.current.paperHidden=paperHidden
+      if(paperHidden) world.current.papers[paperIndex].inside=false
+      grab.current=null;setDragging(false);setFrame(n=>n+1)}
     mq.addEventListener("change",resize)
     let raf=0,last=0
     const step=(now:number)=>{
@@ -137,7 +159,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
         }
       }
       w.papers.forEach((p,i)=>{
-        if(p.inside||g?.index===i)return
+        if(p.inside||g?.index===i||(i===paperIndex&&w.paperHidden))return
         if(p.y+litterExtent(p,i)<w.floor-.2||Math.abs(p.vy)>2||Math.abs(p.vx)>1||Math.abs(p.spin)>2){
           changed=true;p.vy+=760*s*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt
           const extent=litterExtent(p,i)
@@ -174,7 +196,13 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
     const w=world.current,p=g.index===-1?w.bin:w.papers[g.index]
     if(performance.now()-g.time>90||e.type==="pointercancel"){p.vx=0;p.vy=0}
     if(g.index===-1&&p.y+binExtent(p)<w.floor-8*w.scale)p.spin=p.vx*.2||110
-    if(g.index!==-1&&isAtRim(w,p.x,p.y)){p.inside=true;p.vx=0;p.vy=0}
+    if(g.index===paperIndex&&e.type==="pointerup"&&isUnderRug(e.clientX,e.clientY)){
+      w.paperHidden=true
+      p.vx=0;p.vy=0;p.spin=0
+      onPaperHidden(true)
+    }else if(g.index!==-1&&e.type==="pointerup"&&isAtRim(w,p.x,p.y)){
+      p.inside=true;p.vx=0;p.vy=0
+    }
     grab.current=null;setDragging(false)
     if(svg.current?.hasPointerCapture(e.pointerId))svg.current.releasePointerCapture(e.pointerId)
     render()
@@ -182,6 +210,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
   const reset=()=>{
     for(const side of slippers.current) onSlipperEjected(side)
     slippers.current.clear()
+    onPaperHidden(false)
     world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
   const binScale=s*binSizeMultiplier
@@ -195,7 +224,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
       <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".18"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
     </defs>
     <ellipse cx={b.x} cy={w.floor-.5*s} rx={20*binScale} ry={2.8*binScale} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b))/250,.1,1)} pointerEvents="none"/>
-    {w.papers.map((p,i)=>!p.inside && <ellipse key={i} className="office-litter-shadow"
+    {w.papers.map((p,i)=>!p.inside && !(i===paperIndex&&w.paperHidden) && <ellipse key={i} className="office-litter-shadow"
       cx={p.x} cy={w.floor} rx={p.size*.85} ry={p.size*.22} fill={`url(#${id}shadow)`}
       opacity={clamp(1-(w.floor-p.y-litterExtent(p,i))/(45*s),0,1)} pointerEvents="none"/>)}
     <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${binScale})`}>
@@ -223,9 +252,9 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
       <ellipse cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#383838" strokeWidth="1.25" pointerEvents="none"/>
       <ellipse className="office-trash-outline" cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="white" strokeWidth=".8" pointerEvents="none"/>
     </g>
-    {w.papers.map((p,i)=>p.inside?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
+    {w.papers.map((p,i)=>p.inside||(i===paperIndex&&w.paperHidden)?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
       <rect x="-12" y="-12" width="24" height="24" fill="transparent"/>
-      <image href={litter[i].image} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
+      <image data-litter={i===paperIndex?"paper":undefined} href={litter[i].image} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
     </g>)}
   </svg></div>
 }
