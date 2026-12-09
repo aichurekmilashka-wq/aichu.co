@@ -4,8 +4,10 @@ import noodles from "@/assets/atelier/litter-noodles.webp"
 import fries from "@/assets/atelier/litter-fries.webp"
 import paper from "@/assets/atelier/litter-paper.webp"
 import foil from "@/assets/atelier/litter-foil.webp"
+import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
+import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import binPhoto from "@/assets/atelier/office-trash.webp"
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { useEffect, useImperativeHandle, useId, useRef, useState, type Ref, type PointerEvent as ReactPointerEvent } from "react"
 
 // Opaque bounds in the 144px sprites, measured without transparent margins.
 const litter = [
@@ -18,6 +20,16 @@ const litter = [
 ]
 
 const binSizeMultiplier = 1.15
+const slipperImages = { left:leftSlipper, right:rightSlipper }
+
+export type SlipperSide = keyof typeof slipperImages
+export type WastebasketHandle = { depositSlipper:(side:SlipperSide, x:number, y:number)=>boolean }
+
+type Props = {
+  text:(ru:string,en:string,ky:string)=>string
+  ref:Ref<WastebasketHandle>
+  onSlipperEjected:(side:SlipperSide,left?:number)=>void
+}
 
 type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
 type World = { height:number; floor:number; scale:number; home:number; bin:Body; papers:Body[] }
@@ -50,14 +62,34 @@ function spill(w:World) {
     p.spin=(i%2?1:-1)*(150+i*35)
   })
 }
-export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)=>string}) {
+function isAtRim(world:World, x:number, y:number) {
+  const scale=world.scale*binSizeMultiplier
+  const angle=world.bin.angle*Math.PI/180
+  const rimX=world.bin.x+30*scale*Math.sin(angle)
+  const rimY=world.bin.y-30*scale*Math.cos(angle)
+  return Math.hypot(x-rimX,y-rimY)<33*scale
+}
+
+export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
   const svg=useRef<SVGSVGElement>(null)
   const id=useId().replace(/[^a-zA-Z0-9]/g,"")
   const world=useRef<World>(makeWorld(window.matchMedia("(max-width: 640px)").matches))
+  const slippers=useRef(new Set<SlipperSide>())
   const grab=useRef<Grab|null>(null)
   const [frame,setFrame]=useState(0)
   const [dragging,setDragging]=useState(false)
   const render=()=>setFrame(n=>n+1)
+  useImperativeHandle(ref,()=>({
+    depositSlipper(side,x,y) {
+      const bounds=svg.current?.getBoundingClientRect()
+      if(!bounds?.width||!bounds.height) return false
+      const w=world.current
+      if(!isAtRim(w,(x-bounds.left)*1000/bounds.width,(y-bounds.top)*w.height/bounds.height)) return false
+      slippers.current.add(side)
+      render()
+      return true
+    },
+  }))
   useEffect(()=>{
     const mq=window.matchMedia("(max-width: 640px)")
     const resize=()=>{world.current=makeWorld(mq.matches);grab.current=null;setDragging(false);setFrame(n=>n+1)}
@@ -78,7 +110,15 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
             const impact=b.vy
             b.y=w.floor-extent;b.vy=impact>55*s?-impact*.24:0
             b.vx*=.78;b.spin*=.72
-            if(impact>180*s){b.spin+=(b.angle>=0?1:-1)*145;spill(w)}
+            if(impact>180*s){
+              b.spin+=(b.angle>=0?1:-1)*145
+              spill(w)
+              for(const side of slippers.current){
+                const offset=side==="left"?-125:45
+                onSlipperEjected(side,clamp((b.x+offset*s)/10,0,w.scale>1?93:95.3))
+              }
+              slippers.current.clear()
+            }
             if(Math.abs(b.spin)<10&&Math.abs(b.vy)<15){b.angle=Math.round(b.angle/90)*90;b.spin=0;b.y=w.floor-binExtent(b)}
             if(Math.abs(b.vx)<2)b.vx=0
           }
@@ -100,7 +140,7 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     }
     raf=requestAnimationFrame(step)
     return()=>{cancelAnimationFrame(raf);mq.removeEventListener("change",resize)}
-  },[])
+  },[onSlipperEjected])
   const point=(e:ReactPointerEvent)=>{const r=svg.current!.getBoundingClientRect();return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*world.current.height/r.height}}
   const down=(e:ReactPointerEvent<SVGGElement>,index:number)=>{
     if(e.button!==0||grab.current)return
@@ -124,15 +164,15 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     const w=world.current,p=g.index===-1?w.bin:w.papers[g.index]
     if(performance.now()-g.time>90||e.type==="pointercancel"){p.vx=0;p.vy=0}
     if(g.index===-1&&p.y+binExtent(p)<w.floor-8*w.scale)p.spin=p.vx*.2||110
-    const tilt=w.bin.angle*Math.PI/180
-    const binScale=w.scale*binSizeMultiplier
-    const rimX=w.bin.x+30*binScale*Math.sin(tilt), rimY=w.bin.y-30*binScale*Math.cos(tilt)
-    if(g.index!==-1&&Math.hypot(p.x-rimX,p.y-rimY)<33*binScale){p.inside=true;p.vx=0;p.vy=0}
+    if(g.index!==-1&&isAtRim(w,p.x,p.y)){p.inside=true;p.vx=0;p.vy=0}
     grab.current=null;setDragging(false)
     if(svg.current?.hasPointerCapture(e.pointerId))svg.current.releasePointerCapture(e.pointerId)
     render()
   }
-  const reset=()=>{world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
+  const reset=()=>{
+    for(const side of slippers.current) onSlipperEjected(side)
+    slippers.current.clear()
+    world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
   const binScale=s*binSizeMultiplier
   void frame
@@ -153,6 +193,8 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       <g clipPath={`url(#${id}contents)`} pointerEvents="none">
         {w.papers.map((p,i)=>p.inside && <image key={i} href={litter[i].image}
           x={-23+(i%3)*13} y={7-Math.floor(i/3)*14} width="21" height="21"/>)}
+        {Array.from(slippers.current,side=><image key={side} data-slipper={side} href={slipperImages[side]}
+          x={side==="left"?-21:-1} y="-12" width="22" height="29"/>)}
         <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" opacity=".42"/>
       </g>
 

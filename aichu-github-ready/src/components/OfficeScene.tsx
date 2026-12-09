@@ -1,11 +1,19 @@
-import { useRef, useState, type PointerEvent } from "react"
+import { useCallback, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
-import OfficeTrash from "./OfficeTrash"
+import OfficeTrash, { type SlipperSide, type WastebasketHandle } from "./OfficeTrash"
 
-function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; alt:string }) {
-  const [left, setLeft] = useState<number>()
+type SlipperProps = {
+  side:SlipperSide
+  src:string
+  alt:string
+  initialLeft?:number
+  onDeposit:(side:SlipperSide,x:number,y:number)=>void
+}
+
+function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) {
+  const [left, setLeft] = useState(initialLeft)
   const [liftedBottom, setLiftedBottom] = useState<number>()
   const slipperGrab = useRef<{ pointer:number; x:number; y:number } | null>(null)
 
@@ -37,6 +45,7 @@ function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; 
     if (slipperGrab.current?.pointer !== event.pointerId) return
     slipperGrab.current = null
     setLiftedBottom(undefined)
+    if(event.type==="pointerup") onDeposit(side,event.clientX,event.clientY)
   }
 
   const airborne = liftedBottom !== undefined
@@ -45,21 +54,35 @@ function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; 
     draggable={false}
     style={{ left:left === undefined ? undefined : `${left}%`, bottom:airborne ? `${liftedBottom}%` : undefined }}
     onPointerDown={grabSlipper} onPointerMove={moveSlipper}
-    onLostPointerCapture={releaseSlipper}
+    onPointerUp={releaseSlipper} onLostPointerCapture={releaseSlipper}
     onDoubleClick={()=>setLeft(undefined)} />
 }
 
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
+  const basket = useRef<WastebasketHandle>(null)
+  const [slippers,setSlippers] = useState<Partial<Record<SlipperSide,number | "inside">>>({})
+
+  function depositSlipper(side:SlipperSide,x:number,y:number) {
+    if(!basket.current?.depositSlipper(side,x,y)) return
+    setSlippers(current=>({...current,[side]:"inside"}))
+  }
+
+  const ejectSlipper = useCallback((side:SlipperSide,left?:number)=>{
+    setSlippers(current=>({...current,[side]:left}))
+  },[])
+
   return (
     <section id="about" className="office-scene" aria-labelledby="office-title">
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
-      <OfficeSlipper side="left" src={leftSlipper}
-        alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />
-      <OfficeSlipper side="right" src={rightSlipper}
-        alt={text("Правый пушистый тапочек", "Right fluffy slipper", "Оң үлпүлдөк тапочка")} />
-      <OfficeTrash text={text} />
+      {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
+        initialLeft={slippers.left} onDeposit={depositSlipper}
+        alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />}
+      {slippers.right!=="inside" && <OfficeSlipper side="right" src={rightSlipper}
+        initialLeft={slippers.right} onDeposit={depositSlipper}
+        alt={text("Правый пушистый тапочек", "Right fluffy slipper", "Оң үлпүлдөк тапочка")} />}
+      <OfficeTrash text={text} ref={basket} onSlipperEjected={ejectSlipper} />
     </section>
   )
 }
