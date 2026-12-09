@@ -29,7 +29,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   transform-origin:center bottom;
   transform:scaleY(.84);
   filter:drop-shadow(0 2px 2px rgb(52 36 25 / .22));
-  transition:bottom .3s ease-in, transform .2s ease-out, filter .2s ease-out;
+  transition:bottom .6s cubic-bezier(.42, 0, .58, 1), transform .55s ease-out, filter .55s ease-out;
 }
 .office-slippers--left { left:32%; bottom:8%; --air-tilt:-12deg; }
 .office-slippers--right { left:37%; bottom:8.5%; --air-tilt:12deg; }
