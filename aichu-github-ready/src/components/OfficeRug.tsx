@@ -6,11 +6,11 @@ import paper from "@/assets/atelier/litter-paper.webp"
 
 type Point = { x:number; y:number }
 const corners = [
-  { x:70,y:8 }, { x:530,y:8 }, { x:565,y:194 }, { x:35,y:194 },
+  { x:121,y:8 }, { x:479,y:8 }, { x:565,y:194 }, { x:35,y:194 },
 ]
 const dustPatches = [
-  {x:116,y:22,angle:12,scale:.82},
-  {x:478,y:28,angle:-19,scale:.9},
+  {x:161,y:24,angle:12,scale:.82},
+  {x:439,y:26,angle:-19,scale:.9},
   {x:516,y:166,angle:9,scale:1.04},
   {x:84,y:169,angle:-15,scale:.88},
 ]
