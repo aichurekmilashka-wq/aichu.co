@@ -25,8 +25,11 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   left:32%;
   bottom:12%;
   width:9.4%;
-  pointer-events:none;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
 }
+.office-slippers:active { cursor:grabbing; }
 @media (max-width:640px) {
   .office-scene .office-slippers { left:20%; bottom:15%; width:14%; }
 }
