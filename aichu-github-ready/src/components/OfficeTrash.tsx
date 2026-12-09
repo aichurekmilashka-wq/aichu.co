@@ -250,7 +250,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
       </g>
 
       <ellipse cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#383838" strokeWidth="1.25" pointerEvents="none"/>
-      <ellipse className="office-trash-outline" cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="white" strokeWidth=".8" pointerEvents="none"/>
+      <ellipse className="office-trash-outline" cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#a87b4e" strokeWidth=".8" pointerEvents="none"/>
     </g>
     {w.papers.map((p,i)=>p.inside||(i===paperIndex&&w.paperHidden)?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
       <rect x="-12" y="-12" width="24" height="24" fill="transparent"/>
