@@ -3,8 +3,6 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header { background-colo
 .office-scene { scroll-margin-top:5rem }
 .office-scene picture {
   display:block;
-  max-width:1536px;
-  margin-inline:auto;
 }
 .office-scene img {
   display:block;
