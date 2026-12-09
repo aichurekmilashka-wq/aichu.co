@@ -153,15 +153,23 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   .office-scene .office-wall-gallery { top:21%; height:33%; }
 }
 
-.office-gallery-masaka, .office-gallery-nurba {
+.office-gallery-link, .office-gallery-print {
   position:absolute;
-  overflow:hidden;
 }
+.office-gallery-link { pointer-events:auto; text-decoration:none; }
+.office-gallery-link:focus-visible { outline:2px solid #8e6038; outline-offset:3px; }
+@media (hover:hover) {
+  .office-gallery-link:hover .office-gallery-print { filter:brightness(1.07); }
+}
+.office-gallery-print { overflow:hidden; }
 .office-gallery-masaka {
-  left:28.6%;
-  top:32.02%;
-  width:43.7%;
-  height:25%;
+  left:22.6%;
+  top:25.62%;
+  width:55.8%;
+  height:37.81%;
+}
+.office-gallery-masaka .office-gallery-print {
+  inset:16.93% 10.93% 16.95% 10.75%;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -180,10 +188,13 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   mix-blend-mode:multiply;
 }
 .office-gallery-nurba {
-  left:29.7%;
-  top:3.2%;
-  width:11.6%;
-  height:18.6%;
+  left:26.6%;
+  top:0;
+  width:17.9%;
+  height:25.2%;
+}
+.office-gallery-nurba .office-gallery-print {
+  inset:12.7% 17.88% 13.51% 17.32%;
   background:#fff;
 }
 .office-scene .office-gallery-nurba img {

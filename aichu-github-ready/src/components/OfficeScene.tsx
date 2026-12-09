@@ -101,15 +101,23 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <div className="office-wall-gallery">
         <img src={wallGallery} width={1000} height={968} draggable={false}
           alt={text("Галерея из двенадцати винтажных рам", "Gallery of twelve vintage frames", "Он эки эски алкактан турган галерея")} />
-        <div className="office-gallery-masaka">
-          <span>Masaka</span>
-          <img src={masaka} width={800} height={800} draggable={false}
-            alt={text("Нигири с лососем", "Salmon nigiri", "Лосось нигириси")} />
-        </div>
-        <div className="office-gallery-nurba">
-          <img src={nurba} width={621} height={810} draggable={false}
-            alt={text("Главная страница проекта Nurba", "Nurba project homepage", "Nurba долбоорунун башкы бети")} />
-        </div>
+        <a className="office-gallery-link office-gallery-masaka"
+          href="https://aichurekmilashka-wq.github.io/masaka/" target="_blank" rel="noopener noreferrer"
+          aria-label={text("Открыть проект Masaka", "Open the Masaka project", "Masaka долбоорун ачуу")}>
+          <div className="office-gallery-print">
+            <span>Masaka</span>
+            <img src={masaka} width={800} height={800} draggable={false}
+              alt={text("Нигири с лососем", "Salmon nigiri", "Лосось нигириси")} />
+          </div>
+        </a>
+        <a className="office-gallery-link office-gallery-nurba"
+          href="https://aichurekmilashka-wq.github.io/Nurba-brat/" target="_blank" rel="noopener noreferrer"
+          aria-label={text("Открыть проект Nurba", "Open the Nurba project", "Nurba долбоорун ачуу")}>
+          <div className="office-gallery-print">
+            <img src={nurba} width={621} height={810} draggable={false}
+              alt={text("Главная страница проекта Nurba", "Nurba project homepage", "Nurba долбоорунун башкы бети")} />
+          </div>
+        </a>
       </div>
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
