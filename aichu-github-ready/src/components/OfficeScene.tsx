@@ -1,6 +1,4 @@
 import { useRef, useState, type PointerEvent } from "react"
-import office from "@/assets/atelier/office-day.webp"
-import mobileOffice from "@/assets/atelier/office-day-mobile.webp"
 import "./office-scene.css"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
@@ -57,15 +55,6 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
-      <picture>
-        <source media="(max-width: 640px)" srcSet={mobileOffice} width={760} height={941} />
-        <img src={office} width={1672} height={941} fetchPriority="high"
-          alt={text(
-            "Деревянный рабочий стол, бордовое кресло с подставкой для ног и красный телефон на белом фоне.",
-            "A wooden desk, burgundy executive chair with a footrest, and a red telephone against a white background.",
-            "Ак фондо жыгач иш үстөлү, бут койгучтуу кочкул кызыл кресло жана кызыл телефон."
-          )} />
-      </picture>
       <OfficeSlipper side="left" src={leftSlipper}
         alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />
       <OfficeSlipper side="right" src={rightSlipper}
