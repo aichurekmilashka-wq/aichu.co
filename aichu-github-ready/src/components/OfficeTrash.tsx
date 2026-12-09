@@ -1,3 +1,4 @@
+import binPhoto from "@/assets/atelier/office-trash.webp"
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 
 type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
@@ -105,25 +106,13 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
   void frame
   return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
-      <linearGradient id={id+"metal"} x1="0" x2="1"><stop stopColor="#17191a"/><stop offset=".26" stopColor="#6d7071"/><stop offset=".48" stopColor="#252728"/><stop offset=".78" stopColor="#111314"/><stop offset="1" stopColor="#5a5d5e"/></linearGradient>
-      <linearGradient id={id+"shade"}><stop stopColor="#141414" stopOpacity=".45"/><stop offset=".46" stopColor="#141414" stopOpacity=".02"/><stop offset="1" stopColor="#000" stopOpacity=".56"/></linearGradient>
-      <pattern id={id+"mesh"} width="3.1" height="3.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H3.1V3.1" fill="none" stroke="#151718" strokeWidth=".78"/><path d="M.6 0H3.1 M3.1 .6V3.1" fill="none" stroke="#747779" strokeWidth=".2"/></pattern>
       <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".28"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
-      <clipPath id={id+"body"}><path d="M-26 -29L-20 30Q0 41 20 30L26 -29Z"/></clipPath>
     </defs>
     <ellipse cx={b.x} cy={w.floor+1} rx={30*s} ry={5*s} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b,s))/250,.1,1)} pointerEvents="none"/>
     <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${s})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
-      <ellipse cx="0" cy="-29" rx="26" ry="8" fill="#242627" stroke="#333637" strokeWidth="1.5"/>
-      <path d="M-26 -29L-20 30Q0 41 20 30L26 -29Z" fill="#343738" fillOpacity=".35"/>
-      <g clipPath={`url(#${id}body)`}>
-        <rect x="-27" y="-30" width="54" height="68" fill={`url(#${id}mesh)`}/>
-        {w.papers.filter(p=>p.inside).map((_,i)=><path key={i} d="M-8 -4L-3 -8 3 -6 8 -1 4 5 -4 7 -9 2Z" transform={`translate(${(i-2)*7} ${17-(i%2)*6}) rotate(${i*35})`} fill="#dedbd6" stroke="#aaa9a5" strokeWidth=".55"/>)}
-        <rect x="-27" y="-30" width="54" height="68" fill={`url(#${id}mesh)`}/>
-        <rect x="-27" y="-30" width="54" height="68" fill={`url(#${id}shade)`}/>
-      </g>
-      <path d="M-26 -29L-20 30M26 -29L20 30M-20 30Q0 41 20 30" fill="none" stroke={`url(#${id}metal)`} strokeWidth="2.4" strokeLinecap="round"/>
-      <ellipse cx="0" cy="-29" rx="26" ry="8" fill="none" stroke={`url(#${id}metal)`} strokeWidth="2.8"/>
+      <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
+      {w.papers.filter(p=>p.inside).map((_,i)=><path key={i} d="M-8 -4L-3 -8 3 -6 8 -1 4 5 -4 7 -9 2Z" transform={`translate(${(i-2)*6} ${19-(i%2)*6}) rotate(${i*35})`} fill="#dedbd6" fillOpacity=".42" stroke="#aaa9a5" strokeWidth=".55" pointerEvents="none"/>)}
       <path className="office-trash-outline" d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="none" stroke="white" strokeWidth="2" strokeLinejoin="round" pointerEvents="none"/>
     </g>
     {w.papers.map((p,i)=>p.inside?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Смятая бумага. Перетащите в урну.","Crumpled paper. Drag into the basket.","Бырышкан кагаз. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
