@@ -175,21 +175,14 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 
 html:has(.aichu-night) { --atelier-background:#08132b }
 .aichu-night .desktop-surface {
-  background:var(--atelier-background) url("../assets/atelier/night-wallpaper.jpg") center / contain no-repeat;
+  background:var(--atelier-background);
   aspect-ratio:16 / 9;
 }
 @media (min-width:861px) {
-  /* Scale only the daytime character; the desktop grid retains its size. */
+  /* Scale the daytime office artwork; the desktop grid retains its size. */
   .aichu-light .atelier-portrait {
     transform:scale(.62);
     transform-origin:left bottom;
-  }
-  /* A soft, localized shadow over the sleeping character in the wallpaper. */
-  .aichu-night .desktop-surface {
-    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221920%22%20height%3D%221080%22%20viewBox%3D%220%200%201920%201080%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22s%22%20gradientUnits%3D%22userSpaceOnUse%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%221%22%20gradientTransform%3D%22translate(440%20865)%20scale(520%20420)%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23020718%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23020718%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23020718%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221920%22%20height%3D%221080%22%20fill%3D%22url(%23s)%22%2F%3E%3C%2Fsvg%3E"),url("../assets/atelier/night-wallpaper.jpg");
-    background-size:contain,contain;
-    background-position:center,center;
-    background-repeat:no-repeat,no-repeat;
   }
   /* Use the same intrinsic grid sizing as the daytime portrait. */
   .aichu-night .desktop-surface { aspect-ratio:auto; }
