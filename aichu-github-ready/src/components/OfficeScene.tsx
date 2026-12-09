@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
+import masaka from "@/assets/atelier/masaka-0.webp"
+import nurba from "@/assets/atelier/nurba-home.webp"
 import wallGallery from "@/assets/atelier/office-wall-gallery.webp"
 import desk from "@/assets/atelier/office-desk.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
@@ -96,8 +98,19 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
-      <img className="office-wall-gallery" src={wallGallery} width={1000} height={968} draggable={false}
-        alt={text("Двенадцать пейзажей в винтажных рамах", "Twelve landscapes in vintage frames", "Эски алкактардагы он эки пейзаж")} />
+      <div className="office-wall-gallery">
+        <img src={wallGallery} width={1000} height={968} draggable={false}
+          alt={text("Галерея из двенадцати винтажных рам", "Gallery of twelve vintage frames", "Он эки эски алкактан турган галерея")} />
+        <div className="office-gallery-masaka">
+          <span>Masaka</span>
+          <img src={masaka} width={800} height={800} draggable={false}
+            alt={text("Нигири с лососем", "Salmon nigiri", "Лосось нигириси")} />
+        </div>
+        <div className="office-gallery-nurba">
+          <img src={nurba} width={621} height={810} draggable={false}
+            alt={text("Главная страница проекта Nurba", "Nurba project homepage", "Nurba долбоорунун башкы бети")} />
+        </div>
+      </div>
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
