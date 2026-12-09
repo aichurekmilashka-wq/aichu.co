@@ -1,11 +1,16 @@
 html:has(.atelier-page), .atelier-page, .atelier-page > header { background-color:#f4f1ed }
 .atelier-page > footer { color:#354044 }
-.office-scene { scroll-margin-top:5rem; background:#e2d9cf }
-.office-scene picture { display:block }
+.office-scene { scroll-margin-top:5rem }
+.office-scene picture {
+  display:block;
+  max-width:1536px;
+  margin-inline:auto;
+  container-type:inline-size;
+}
 .office-scene img {
   display:block;
   width:100%;
-  height:min(66.6667vw, max(44vw, calc(100svh - 70px)));
+  height:min(66.6667cqw, max(44cqw, calc(100svh - 70px)));
   object-fit:cover;
   object-position:center bottom;
 }
