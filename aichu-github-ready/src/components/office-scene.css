@@ -105,3 +105,14 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   .office-rug-corner { min-height:32px; }
   .office-rug-roll { min-height:26px; }
 }
+.office-rug svg { touch-action:none; }
+.office-rug-dust { pointer-events:all; cursor:grab; }
+.office-rug-dust:active { cursor:grabbing; }
+.office-rug-dust:focus-visible { outline:2px solid #a87b4e; }
+.office-scene .office-rug-dust-dragged {
+  position:absolute;
+  z-index:5;
+  width:12%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}

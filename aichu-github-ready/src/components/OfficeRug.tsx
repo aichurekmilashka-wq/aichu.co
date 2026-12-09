@@ -38,6 +38,8 @@ type Props = {
   text:(ru:string,en:string,ky:string)=>string
   hasPaper:boolean
   dropZone:Ref<HTMLButtonElement>
+  collectedDust:ReadonlySet<number>
+  onDepositDust:(patch:number,x?:number,y?:number)=>void
   onRetrieve:(x:number,y:number)=>void
 }
 
@@ -50,9 +52,11 @@ type Gesture = {
   moved:boolean
 }
 
-export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
+export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDust,onDepositDust}:Props) {
   const id=useId().replace(/[^a-zA-Z0-9]/g,"")
   const surface=useRef<HTMLDivElement>(null)
+  const dustPointer=useRef<number | undefined>(undefined)
+  const [dustDrag,setDustDrag]=useState<{ patch:number; point:Point }>()
   const [offset,setOffset]=useState<Point>({x:0,y:0})
   const [corner,setCorner]=useState(2)
   const [lift,setLift]=useState(0)
@@ -79,6 +83,18 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
     if(!hasPaper) setPaperSpot(undefined)
     else if(!paperSpot) setPaperSpot({x:dropPoint.x+offsetInRug.x,y:dropPoint.y+offsetInRug.y})
   },[hasPaper,paperSpot,dropPoint.x,dropPoint.y,offsetInRug.x,offsetInRug.y])
+
+  function dustPoint(event:PointerEvent<SVGGElement>) {
+    const rect=surface.current!.getBoundingClientRect()
+    return {x:(event.clientX-rect.left)*600/rect.width,y:(event.clientY-rect.top)*200/rect.height}
+  }
+
+  function endDust(event:PointerEvent<SVGGElement>,patch:number) {
+    if(dustPointer.current!==event.pointerId) return
+    dustPointer.current=undefined
+    setDustDrag(undefined)
+    if(event.type==="pointerup") onDepositDust(patch,event.clientX,event.clientY)
+  }
 
   function settle(setAmount:(amount:number)=>void,from:number,to:number) {
     animation.current?.cancel()
@@ -160,7 +176,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
   const bindings={onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}
 
   return <div ref={surface} className="office-rug" style={{marginLeft:offset.x,marginBottom:-offset.y}}>
-    <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label={text("Ковёр","Rug","Килем")}>
       <defs>
         <clipPath id={id}><polygon points={points(flat)}/></clipPath>
         <clipPath id={id+"uncovered"}>
@@ -191,9 +207,34 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
       <polygon points={points(flat)} transform="translate(0 3)" fill="#584038" opacity=".19"/>
       <g clipPath={`url(#${id}uncovered)`}>
         <g transform={`translate(${-offsetInRug.x} ${-offsetInRug.y})`} clipPath={`url(#${id}dust-floor)`}>
-          {dustPatches.map(({x,y,angle,scale})=><image key={x} href={dust}
-            x="-48" y="-25" width="96" height="50" preserveAspectRatio="none"
-            transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}/>)}
+          {dustPatches.map(({x,y,angle,scale},index)=>{
+            if(collectedDust.has(index)) return null
+            const exposed=!contains(flat,{x:x-offsetInRug.x,y:y-offsetInRug.y})
+            return <g key={index} data-rug-dust={index} className="office-rug-dust"
+              role="button" tabIndex={exposed?0:-1}
+              aria-label={text("Комочек пыли. Перетащить в урну","Dust clump. Move to the wastebasket","Чаң. Челекке жылдыруу")}
+              transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
+              onPointerDown={event=>{
+                if(event.button!==0||dustPointer.current!==undefined) return
+                dustPointer.current=event.pointerId
+                event.currentTarget.setPointerCapture(event.pointerId)
+                setDustDrag({patch:index,point:dustPoint(event)})
+              }}
+              onPointerMove={event=>{
+                if(dustPointer.current===event.pointerId) setDustDrag({patch:index,point:dustPoint(event)})
+              }}
+              onPointerUp={event=>endDust(event,index)} onPointerCancel={event=>endDust(event,index)}
+              onLostPointerCapture={event=>endDust(event,index)}
+              onKeyDown={event=>{
+                if(!exposed||(event.key!=="Enter"&&event.key!==" ")) return
+                event.preventDefault()
+                onDepositDust(index)
+              }}>
+              <image href={dust} x="-48" y="-25" width="96" height="50" preserveAspectRatio="none"
+                opacity={dustDrag?.patch===index?0:1}/>
+              <rect x="-45" y="-23" width="90" height="46" fill="transparent"/>
+            </g>
+          })}
         </g>
       </g>
       {lift>0 && <polygon points={points([fold.before,fold.corner,fold.after])}
@@ -214,6 +255,8 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
         <ellipse cx={rollRight.x-7} cy={rollEdge-4+6*roll} rx="7" ry={6+5*roll} fill="#58332a" stroke="#bc9173" strokeWidth="2"/>
       </g>}
     </svg>
+    {dustDrag && <img className="office-rug-dust-dragged" src={dust} alt="" draggable={false}
+      style={positionAt(dustDrag.point)} />}
     <button type="button" className="office-rug-slide"
       aria-label={text("Сдвинуть ковёр","Move the rug","Килемди жылдыруу")}
       onPointerDown={event=>start(event,"slide")} {...bindings}

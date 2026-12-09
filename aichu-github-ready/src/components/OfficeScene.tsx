@@ -62,6 +62,7 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
   const basket = useRef<WastebasketHandle>(null)
   const rugDropZone = useRef<HTMLButtonElement>(null)
+  const [collectedDust,setCollectedDust] = useState<ReadonlySet<number>>(new Set())
   const [paperHidden,setPaperHidden] = useState(false)
 
   function isUnderRug(x:number,y:number) {
@@ -69,6 +70,10 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
     return !!bounds && x>=bounds.left && x<=bounds.right && y>=bounds.top && y<=bounds.bottom
   }
   const [slippers,setSlippers] = useState<Partial<Record<SlipperSide,number | "inside">>>({})
+
+  function depositDust(patch:number,x?:number,y?:number) {
+    if(basket.current?.depositDust(patch,x,y)) setCollectedDust(current=>new Set([...current,patch]))
+  }
 
   function depositSlipper(side:SlipperSide,x:number,y:number) {
     if(!basket.current?.depositSlipper(side,x,y)) return
@@ -85,6 +90,7 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
+        collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
         initialLeft={slippers.left} onDeposit={depositSlipper}
@@ -93,7 +99,8 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
         initialLeft={slippers.right} onDeposit={depositSlipper}
         alt={text("Правый пушистый тапочек", "Right fluffy slipper", "Оң үлпүлдөк тапочка")} />}
       <OfficeTrash text={text} ref={basket} onSlipperEjected={ejectSlipper}
-        isUnderRug={isUnderRug} onPaperHidden={setPaperHidden} />
+        isUnderRug={isUnderRug} onPaperHidden={setPaperHidden}
+        onDustReset={()=>setCollectedDust(new Set())} />
     </section>
   )
 }

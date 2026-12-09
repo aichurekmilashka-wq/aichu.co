@@ -1,3 +1,4 @@
+import dust from "@/assets/atelier/office-rug-dust.webp"
 import wrapper from "@/assets/atelier/litter-wrapper.webp"
 import yogurt from "@/assets/atelier/litter-yogurt.webp"
 import noodles from "@/assets/atelier/litter-noodles.webp"
@@ -29,6 +30,7 @@ const packagingInBasket = [
   { x:13, y:22, size:17, angle:54 },
 ]
 
+const dustSprite = { image:dust, bounds:[4,23,136,98] }
 const paperIndex = litter.findIndex(item=>item.image===paper)
 const binSizeMultiplier = 1.15
 const slipperImages = { left:leftSlipper, right:rightSlipper }
@@ -36,6 +38,7 @@ const slipperImages = { left:leftSlipper, right:rightSlipper }
 export type SlipperSide = keyof typeof slipperImages
 export type WastebasketHandle = {
   depositSlipper:(side:SlipperSide,x:number,y:number)=>boolean
+  depositDust:(patch:number,x?:number,y?:number)=>boolean
   retrievePaper:(x:number,y:number)=>void
 }
 
@@ -43,11 +46,12 @@ type Props = {
   text:(ru:string,en:string,ky:string)=>string
   ref:Ref<WastebasketHandle>
   isUnderRug:(x:number,y:number)=>boolean
+  onDustReset:()=>void
   onPaperHidden:(hidden:boolean)=>void
   onSlipperEjected:(side:SlipperSide,left?:number)=>void
 }
 
-type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
+type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean; dust?:number }
 type World = { height:number; floor:number; scale:number; home:number; paperHidden:boolean; bin:Body; papers:Body[] }
 type Grab = { index:number; pointer:number; dx:number; dy:number; x:number; y:number; time:number }
 const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi,n))
@@ -61,7 +65,7 @@ function binExtent(b:Body) {
   return (Math.abs(Math.cos(a))+Math.abs(Math.sin(a))*26/37)*b.size
 }
 function litterExtent(body:Body, index:number) {
-  const [x,y,width,height]=litter[index].bounds
+  const [x,y,width,height]=(litter[index]??dustSprite).bounds
   const angle=body.angle*Math.PI/180
   const sin=Math.sin(angle), cos=Math.cos(angle)
   const center=(x+width/2-72)*sin+(y+height/2-72)*cos
@@ -86,7 +90,7 @@ function isAtRim(world:World, x:number, y:number) {
   return Math.hypot(x-rimX,y-rimY)<33*scale
 }
 
-export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPaperHidden}:Props) {
+export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPaperHidden,onDustReset}:Props) {
   const svg=useRef<SVGSVGElement>(null)
   const id=useId().replace(/[^a-zA-Z0-9]/g,"")
   const world=useRef<World>(makeWorld(window.matchMedia("(max-width: 640px)").matches))
@@ -95,13 +99,26 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
   const [frame,setFrame]=useState(0)
   const [dragging,setDragging]=useState(false)
   const render=()=>setFrame(n=>n+1)
+  function isScreenPointAtRim(x:number,y:number) {
+    const bounds=svg.current?.getBoundingClientRect()
+    const w=world.current
+    return !!bounds?.width&&!!bounds.height&&isAtRim(w,(x-bounds.left)*1000/bounds.width,(y-bounds.top)*w.height/bounds.height)
+  }
   useImperativeHandle(ref,()=>({
     depositSlipper(side,x,y) {
-      const bounds=svg.current?.getBoundingClientRect()
-      if(!bounds?.width||!bounds.height) return false
-      const w=world.current
-      if(!isAtRim(w,(x-bounds.left)*1000/bounds.width,(y-bounds.top)*w.height/bounds.height)) return false
+      if(!isScreenPointAtRim(x,y)) return false
       slippers.current.add(side)
+      render()
+      return true
+    },
+    depositDust(patch,x,y) {
+      const w=world.current
+      if(w.papers.some(p=>p.dust===patch)) return false
+      if(x!==undefined&&y!==undefined&&!isScreenPointAtRim(x,y)) return false
+      w.papers.push({
+        x:w.bin.x,y:w.bin.y,vx:0,vy:0,angle:patch*19,spin:0,
+        size:10*w.scale,inside:true,dust:patch,
+      })
       render()
       return true
     },
@@ -120,10 +137,16 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
   useEffect(()=>{
     const mq=window.matchMedia("(max-width: 640px)")
     const resize=()=>{
-      const paperHidden=world.current.paperHidden
-      world.current=makeWorld(mq.matches)
-      world.current.paperHidden=paperHidden
-      if(paperHidden) world.current.papers[paperIndex].inside=false
+      const prior=world.current
+      const next=makeWorld(mq.matches)
+      next.paperHidden=prior.paperHidden
+      if(next.paperHidden) next.papers[paperIndex].inside=false
+      for(const item of prior.papers.slice(litter.length)) {
+        const resized={...item,size:10*next.scale,vx:0,vy:0,spin:0}
+        resized.y=next.floor-litterExtent(resized,litter.length)
+        next.papers.push(resized)
+      }
+      world.current=next
       grab.current=null;setDragging(false);setFrame(n=>n+1)}
     mq.addEventListener("change",resize)
     let raf=0,last=0
@@ -211,10 +234,11 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
     for(const side of slippers.current) onSlipperEjected(side)
     slippers.current.clear()
     onPaperHidden(false)
+    onDustReset()
     world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
   const binScale=s*binSizeMultiplier
-  const packagingCount=w.papers.filter(p=>p.inside).length
+  const packagingCount=w.papers.slice(0,litter.length).filter(p=>p.inside).length
   void frame
   return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
@@ -233,8 +257,9 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
       <g clipPath={`url(#${id}contents)`} pointerEvents="none">
         {w.papers.map((p,i)=>{
           if(!p.inside) return null
-          const {x,y,size,angle}=packagingInBasket[i]
-          return <image key={i} href={litter[i].image}
+          const pose=packagingInBasket[i]??{x:-13+(p.dust??0)*8,y:25,size:18,angle:p.angle}
+          const {x,y,size,angle}=pose
+          return <image key={i} data-bin-dust={p.dust} href={(litter[i]??dustSprite).image}
             x={-size/2} y={-size/2} width={size} height={size}
             transform={`translate(${x} ${y}) rotate(${angle})`} />
         })}
@@ -252,9 +277,11 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
       <ellipse cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#383838" strokeWidth="1.25" pointerEvents="none"/>
       <ellipse className="office-trash-outline" cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#a87b4e" strokeWidth=".8" pointerEvents="none"/>
     </g>
-    {w.papers.map((p,i)=>p.inside||(i===paperIndex&&w.paperHidden)?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
+    {w.papers.map((p,i)=>p.inside||(i===paperIndex&&w.paperHidden)?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={p.dust===undefined
+      ? text("Упаковка. Перетащите в урну.","Packaging. Drag into the basket.","Таңгак. Челекке сүйрөңүз.")
+      : text("Пыль. Перетащите в урну.","Dust. Drag into the basket.","Чаң. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
       <rect x="-12" y="-12" width="24" height="24" fill="transparent"/>
-      <image data-litter={i===paperIndex?"paper":undefined} href={litter[i].image} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
+      <image data-litter={i===paperIndex?"paper":undefined} data-spilled-dust={p.dust} href={(litter[i]??dustSprite).image} x="-10" y="-10" width="20" height="20" pointerEvents="none"/>
     </g>)}
   </svg></div>
 }
