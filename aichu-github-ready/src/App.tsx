@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { Atelier } from "./components/Atelier"
+import { OfficeScene } from "./components/OfficeScene"
 import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaConfigured, isGoogleAnalyticsConfigured, trackEvent } from "./analytics"
 import LiquidNavbar from "@/components/ui/liquid-glass-navbar"
 import SocialTooltip from "@/components/ui/social-media"
 import { ApplicationRequestError, createApplicationEmail, normalizeApplicationPhone, sendApplicationRequest } from "./lib/application"
-import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Sun, Moon, Globe2 } from "lucide-react"
+import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Globe2 } from "lucide-react"
 
 const translations: Record<string, [string, string]> = {"Портфолио":["Portfolio","Портфолио"]}
 
@@ -15,7 +15,6 @@ export default function App() {
     const prefix = window.location.pathname.replace(/(?:ru|en|ky)\/?$/, "").replace(/\/?$/, "/")
     window.location.assign(prefix + next + "/" + window.location.search + window.location.hash)
   }
-  const [theme, setTheme] = useState<"dark" | "light">(() => localStorage.getItem("aichu-theme") === "light" ? "light" : "dark")
   const headerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const viewport = window.visualViewport
@@ -184,14 +183,6 @@ export default function App() {
     document.addEventListener("click", onClick)
     return () => document.removeEventListener("click", onClick)
   }, [language])
-  useEffect(() => {
-    localStorage.setItem("aichu-theme", theme)
-    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
-      const dayColor = meta.dataset.dayColor ?? meta.content
-      meta.dataset.dayColor = dayColor
-      meta.content = theme === "dark" ? "#08132b" : dayColor
-    }
-  }, [theme])
   const languageMenuRef = useRef<HTMLDetailsElement>(null)
   const contactMenuRef = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -214,7 +205,7 @@ export default function App() {
   }, [])
   const rezText = (ru: string, en: string, ky: string) => language === "ru" ? ru : language === "en" ? en : ky
   return (
-    <main id="top" className={`atelier-page min-h-screen text-[#F4EAF0] ${theme === "light" ? "aichu-light" : "aichu-night"}`}>
+    <main id="top" className="atelier-page min-h-screen aichu-light">
       <style>{`
         .aichu-light { color:#07142D !important; }
         .aichu-light .bg-\\[\\#07142D\\] { background-color:#FFFFFF !important; }
@@ -289,15 +280,6 @@ export default function App() {
                 >
                   <Mail size={19} strokeWidth={1.8} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  className="nimbus-action"
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  aria-label={language === "ru" ? (theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему") : language === "ky" ? (theme === "dark" ? "Ачык теманы күйгүзүү" : "Караңгы теманы күйгүзүү") : (theme === "dark" ? "Switch to light theme" : "Switch to dark theme")}
-                  title={language === "ru" ? "Тема" : language === "ky" ? "Тема" : "Theme"}
-                >
-                  {theme === "dark" ? <Sun size={19} strokeWidth={1.8} /> : <Moon size={19} strokeWidth={1.8} />}
-                </button>
                 <details ref={languageMenuRef} className="nimbus-language relative">
                   <summary
                     className="nimbus-action nimbus-language-summary"
@@ -328,7 +310,7 @@ export default function App() {
           />
         </div>
       </header>
-      <Atelier text={rezText} night={theme === "dark"} />
+      <OfficeScene text={rezText} />
       <dialog ref={applicationDialogRef} aria-labelledby="application-heading" onClick={(event) => { if (event.target === applicationDialogRef.current) applicationDialogRef.current?.close() }} className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#FDC21E]/30 bg-[#07142D] p-0 text-[#F4EAF0] shadow-2xl backdrop:bg-[#07142D]/75">
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => applicationDialogRef.current?.close()} aria-label={rezText("Закрыть", "Close", "Жабуу")} className="absolute right-5 top-4 rounded-lg px-2 py-1 text-2xl text-[#F4EAF0]/70 hover:text-[#FDC21E]">×</button>
@@ -467,9 +449,9 @@ export default function App() {
             </div>
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#F4EAF0]/80">
               <p>{rezText(
-                "На сайте используются необходимые технологии хранения настроек (например, выбора темы и решения о cookie). Они нужны для работы интерфейса и не используются для рекламы.",
-                "The website uses essential storage for preferences, such as your theme and cookie choice. These are used to operate the interface, not for advertising.",
-                "Сайт интерфейстин иштеши үчүн зарыл болгон жөндөөлөрдү (мисалы, теманы жана cookie тандоосун) сактайт. Алар жарнама үчүн колдонулбайт."
+                "На сайте используются необходимые технологии хранения настроек (например, решения о cookie). Они нужны для работы интерфейса и не используются для рекламы.",
+                "The website uses essential storage for preferences, such as your cookie choice. These are used to operate the interface, not for advertising.",
+                "Сайт интерфейстин иштеши үчүн зарыл болгон жөндөөлөрдү (мисалы, cookie тандоосун) сактайт. Алар жарнама үчүн колдонулбайт."
               )}</p>
               <p>{rezText(
                 "Только с вашего согласия мы подключаем аналитику. Она может обрабатывать сведения о просмотренных страницах, действиях на сайте, параметрах устройства и браузера, IP-адресе и идентификаторах cookie. Цель — статистика посещений и улучшение сайта.",
