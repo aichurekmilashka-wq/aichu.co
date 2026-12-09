@@ -115,12 +115,37 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 .desk-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
 .desk-cards button { height:48px; color:#584567; font-size:1.35rem }
 .desk-cards button:disabled { background:#d8e4dc; color:#485f4d }
+.desk-app-slot:has(> [data-desk-id="calculator"]) { --item-height:112px; height:var(--item-height) }
+[data-desk-id="calculator"] .desk-glyph { width:auto; height:80px; flex-shrink:0 }
+.desk-calculator {
+  display:grid; gap:12px; padding:14px; border:1px solid #400b14; border-radius:18px;
+  background:linear-gradient(145deg,#782333,#4a111d 70%,#330a12);
+  box-shadow:inset 0 1px 3px #ffd0d15e,0 6px 12px #33141d42;
+}
+.desk-calculator-display {
+  display:block; min-height:58px; box-sizing:border-box; padding:12px 10px; text-align:right;
+  color:#fff6ec; background:#2e2927; border:1px solid #27090e; border-radius:9px;
+  box-shadow:inset 0 3px 6px #0008; font:500 clamp(1.05rem,5vw,1.65rem)/1.2 ui-monospace,monospace;
+}
+.desk-calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+.desk-calculator-keys button {
+  min-height:44px; color:#fff6ec; background:linear-gradient(#8f3c4a,#67222e);
+  border:1px solid #350a13; border-radius:8px;
+  box-shadow:inset 0 1px 0 #ffb3ba66,0 2px 3px #17050a80;
+  font:500 1.15rem/1 Inter,Arial,sans-serif;
+}
+.desk-calculator-keys button[data-key="AC"] { grid-column:span 2 }
+.desk-calculator-keys button[data-key="+"] { grid-row:span 2 }
+.desk-calculator-keys button:hover,.desk-calculator-keys button[aria-pressed=true] { background:#9d4655 }
+.desk-calculator :focus-visible { outline:2px solid #ffe4dc; outline-offset:2px }
 @media(max-width:860px) {
   .desktop-surface { min-height:clamp(360px,65svh,640px); grid-template-rows:auto auto; align-content:center; row-gap:clamp(1rem,5svh,3rem) }
   .folder-slot { --item-width:clamp(86px,26vw,114px) }
   .desk-apps { grid-area:2 / 1; justify-self:center; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(84%,350px); gap:.4rem 1rem }
   .desk-app-slot { --item-width:96px; --item-height:73px; height:var(--item-height) }
   .desk-glyph { width:40px; height:40px }
+  .desk-app-slot:has(> [data-desk-id="calculator"]) { --item-height:93px }
+  [data-desk-id="calculator"] .desk-glyph { height:60px }
 }
 
 /* Desktop-only shortcut sizing. */
