@@ -66,6 +66,23 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
   const rollEdge=194-170*roll
   const rollLeft=mix(corners[3],corners[0],(194-rollEdge)/186)
   const rollRight=mix(corners[2],corners[1],(194-rollEdge)/186)
+  const radius=2+15*Math.sqrt(roll)
+  const rollCenter=rollEdge-radius+1
+  const capWidth=radius*.48
+  const rollTop=rollCenter-radius
+  const rollBottom=rollCenter+radius
+  const rollBody=`M${rollLeft.x} ${rollTop}H${rollRight.x}
+    A${capWidth} ${radius} 0 0 1 ${rollRight.x} ${rollBottom}H${rollLeft.x}
+    A${capWidth} ${radius} 0 0 1 ${rollLeft.x} ${rollTop}Z`
+  const rollLayers=points(Array.from({length:85},(_,index)=>{
+    const progress=index/84
+    const angle=Math.PI*2*(1+roll*2.7)*progress
+    const spiralRadius=.12+.85*progress
+    return {
+      x:rollRight.x+capWidth*spiralRadius*Math.cos(angle),
+      y:rollCenter+radius*spiralRadius*Math.sin(angle),
+    }
+  }))
   const flat=roll>0
     ? [corners[0],corners[1],rollRight,rollLeft]
     : corners.flatMap((point,index)=>index===corner&&lift>0?[fold.before,fold.after]:[point])
@@ -183,14 +200,17 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
           <stop stopColor="#462e26" stopOpacity=".2"/>
           <stop offset="1" stopColor="#462e26" stopOpacity="0"/>
         </linearGradient>
+        <clipPath id={id+"roll-body"}><path d={rollBody}/></clipPath>
         <linearGradient id={id+"roll"} x2="0" y2="1">
-          <stop stopColor="#543027" stopOpacity=".62"/>
-          <stop offset=".44" stopColor="#eac29a" stopOpacity=".27"/>
-          <stop offset="1" stopColor="#281318" stopOpacity=".66"/>
+          <stop stopColor="#30201b" stopOpacity=".33"/>
+          <stop offset=".32" stopColor="#ffe1ba" stopOpacity=".16"/>
+          <stop offset=".61" stopColor="#38201a" stopOpacity=".05"/>
+          <stop offset="1" stopColor="#281318" stopOpacity=".61"/>
         </linearGradient>
-        <pattern id={id+"fabric"} width="600" height="200" patternUnits="userSpaceOnUse">
-          <image href={rug} width="600" height="200" preserveAspectRatio="none"/>
-        </pattern>
+        <radialGradient id={id+"roll-contact"}>
+          <stop stopColor="#35221b" stopOpacity=".37"/>
+          <stop offset="1" stopColor="#35221b" stopOpacity="0"/>
+        </radialGradient>
       </defs>
       <polygon points={points(flat)} transform="translate(0 3)" fill="#584038" opacity=".19"/>
       <g clipPath={`url(#${id}uncovered)`}>
@@ -236,12 +256,20 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
         <line x1={fold.before.x} y1={fold.before.y} x2={fold.after.x} y2={fold.after.y}
           stroke="#543328" strokeOpacity=".64" strokeWidth="2"/>
       </g>}
-      {roll>0 && <g>
-        <rect x={rollLeft.x} y={rollEdge-11} width={rollRight.x-rollLeft.x} height={14+12*roll}
-          rx="9" fill={`url(#${id}fabric)`}/>
-        <rect x={rollLeft.x} y={rollEdge-11} width={rollRight.x-rollLeft.x} height={14+12*roll}
-          rx="9" fill={`url(#${id}roll)`}/>
-        <ellipse cx={rollRight.x-7} cy={rollEdge-4+6*roll} rx="7" ry={6+5*roll} fill="#58332a" stroke="#bc9173" strokeWidth="2"/>
+      {roll>0 && <g className="office-rug-rolled">
+        <ellipse cx="300" cy={rollBottom+2} rx={(rollRight.x-rollLeft.x)/2+capWidth}
+          ry={radius*.52} fill={`url(#${id}roll-contact)`} opacity={Math.min(1,roll*6)}/>
+        <g clipPath={`url(#${id}roll-body)`}>
+          <image href={backing} x={rollLeft.x-capWidth} y={rollTop-radius}
+            width={rollRight.x-rollLeft.x+capWidth*2} height={radius*4.1} preserveAspectRatio="none"/>
+          <path d={rollBody} fill={`url(#${id}roll)`}/>
+        </g>
+        <ellipse cx={rollRight.x} cy={rollCenter} rx={capWidth} ry={radius}
+          fill="#805341" stroke="#432a20" strokeWidth="1.1"/>
+        <polyline points={rollLayers} fill="none" stroke="#4d3025"
+          strokeWidth="2" strokeLinecap="round"/>
+        <polyline points={rollLayers} transform="translate(-.6 -.7)" fill="none"
+          stroke="#c09a79" strokeWidth=".75" strokeLinecap="round"/>
       </g>}
     </svg>
     {dustDrag && <img className="office-rug-dust-dragged" src={dust} alt="" draggable={false}
@@ -252,7 +280,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
       aria-label={cornerLabels[index]}
       onPointerDown={event=>start(event,index)} {...bindings}
       onClick={event=>{if(event.detail===0) toggleCorner(index)}}/>)}
-    <button type="button" className="office-rug-roll" style={positionAt({x:300,y:rollEdge-9})}
+    <button type="button" className="office-rug-roll" style={positionAt({x:300,y:roll>0?rollCenter:rollEdge-9})}
       aria-pressed={roll>.65}
       aria-label={roll>.65?text("Развернуть ковёр","Unroll the rug","Килемди жаюу"):text("Свернуть ковёр","Roll up the rug","Килемди түрүү")}
       onPointerDown={event=>start(event,"roll")} {...bindings}

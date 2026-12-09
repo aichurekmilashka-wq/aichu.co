@@ -87,6 +87,9 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
 
   return (
     <section id="about" className="office-scene" aria-labelledby="office-title"
+      onPointerDown={event=>{
+        if(event.pointerType==="mouse"&&event.target===event.currentTarget) event.preventDefault()
+      }}
       onDragStart={event=>event.preventDefault()}>
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
