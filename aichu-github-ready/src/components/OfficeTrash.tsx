@@ -19,6 +19,16 @@ const litter = [
   { image:foil, bounds:[7,12,135,119] },
 ]
 
+// These poses are in basket coordinates, ordered from the back to the front.
+const packagingInBasket = [
+  { x:-10, y:23, size:22, angle:-19 },
+  { x:9, y:19, size:20, angle:31 },
+  { x:5, y:12, size:23, angle:-29 },
+  { x:-10, y:15, size:21, angle:-23 },
+  { x:-2, y:23, size:22, angle:22 },
+  { x:13, y:22, size:17, angle:54 },
+]
+
 const binSizeMultiplier = 1.15
 const slipperImages = { left:leftSlipper, right:rightSlipper }
 
@@ -175,6 +185,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
     world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
   const binScale=s*binSizeMultiplier
+  const packagingCount=w.papers.filter(p=>p.inside).length
   void frame
   return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
@@ -191,10 +202,21 @@ export default function OfficeTrash({text,ref,onSlipperEjected}:Props) {
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
       <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
       <g clipPath={`url(#${id}contents)`} pointerEvents="none">
-        {w.papers.map((p,i)=>p.inside && <image key={i} href={litter[i].image}
-          x={-23+(i%3)*13} y={7-Math.floor(i/3)*14} width="21" height="21"/>)}
-        {Array.from(slippers.current,side=><image key={side} data-slipper={side} href={slipperImages[side]}
-          x={side==="left"?-21:-1} y="-12" width="22" height="29"/>)}
+        {w.papers.map((p,i)=>{
+          if(!p.inside) return null
+          const {x,y,size,angle}=packagingInBasket[i]
+          return <image key={i} href={litter[i].image}
+            x={-size/2} y={-size/2} width={size} height={size}
+            transform={`translate(${x} ${y}) rotate(${angle})`} />
+        })}
+        {Array.from(slippers.current,(side,index)=>{
+          const x=side==="left"?-6:5
+          const y=23-packagingCount*1.65-index*7
+          const angle=side==="left"?67:-56
+          return <image key={side} data-slipper={side} href={slipperImages[side]}
+            x="-11" y="-15" width="22" height="30"
+            transform={`translate(${x} ${y}) rotate(${angle})`} />
+        })}
         <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" opacity=".42"/>
       </g>
 
