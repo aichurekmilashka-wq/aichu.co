@@ -1,27 +1,32 @@
 import { useEffect, useId, useRef, useState } from "react"
-import { Monitor, Trash2, Gamepad2, NotebookPen, Folder, RotateCcw, X, type LucideIcon } from "lucide-react"
+import { Gamepad2, Folder, RotateCcw, X } from "lucide-react"
 import { DeskItem, readDeskValue, saveDeskValue } from "./DeskItem"
+import { Calculator } from "./Calculator"
 import computerIcon from "@/assets/atelier/computer-icon.webp"
 import trashIcon from "@/assets/atelier/trash-icon.svg"
 import notesIcon from "@/assets/atelier/notes-icon.webp"
+import calculatorIcon from "@/assets/atelier/calculator-icon.webp"
 
 type Translate = (ru: string, en: string, ky: string) => string
 const apps = [
-  { id: "computer", Icon: Monitor, color: "#78b9cb", dark: "#375e6c", label: ["Мой компьютер", "My Computer", "Менин компьютерим"] },
-  { id: "trash", Icon: Trash2, color: "#a6c2ab", dark: "#52685b", label: ["Корзина", "Trash", "Себет"] },
-  { id: "games", Icon: Gamepad2, color: "#ac9ccf", dark: "#625375", label: ["Игры", "Games", "Оюндар"] },
-  { id: "notes", Icon: NotebookPen, color: "#edbd90", dark: "#85674c", label: ["Заметки", "Notes", "Жазуулар"] },
+  { id: "computer", image: computerIcon, label: ["Мой компьютер", "My Computer", "Менин компьютерим"] },
+  { id: "trash", image: trashIcon, label: ["Корзина", "Trash", "Себет"] },
+  { id: "games", image: null, label: ["Игры", "Games", "Оюндар"] },
+  { id: "notes", image: notesIcon, label: ["Заметки", "Notes", "Жазуулар"] },
+  { id: "calculator", image: calculatorIcon, label: ["Калькулятор", "Calculator", "Калькулятор"] },
 ] as const
 
-function GlassIcon({ Icon, color, dark }: { Icon: LucideIcon; color: string; dark: string }) {
+function GamesIcon() {
   const id = useId()
-  return <Icon className="desk-glyph" aria-hidden="true" size={54} strokeWidth={1.5} color={dark} fill={`url(#${id})`}>
+  const color = "#ac9ccf"
+  const dark = "#625375"
+  return <Gamepad2 className="desk-glyph" aria-hidden="true" size={54} strokeWidth={1.5} color={dark} fill={`url(#${id})`}>
     <defs><linearGradient id={id} x1="0%" y1="0%" x2="60%" y2="100%">
       <stop stopColor="#ffffff"/><stop offset=".18" stopColor={color} stopOpacity=".6"/>
       <stop offset=".48" stopColor={color}/><stop offset=".56" stopColor="#eef6f7"/><stop offset=".76" stopColor={color}/><stop offset="1" stopColor={dark}/>
     </linearGradient></defs>
-    {Icon === Gamepad2 && <g fill={dark}><path d="M6 11h4m-2-2v4" fill="none"/><circle cx="15" cy="12" r=".65"/><circle cx="18" cy="10" r=".65"/></g>}
-  </Icon>
+    <g fill={dark}><path d="M6 11h4m-2-2v4" fill="none"/><circle cx="15" cy="12" r=".65"/><circle cx="18" cy="10" r=".65"/></g>
+  </Gamepad2>
 }
 
 const faces = ["◆", "●", "✦", "▲"]
@@ -66,11 +71,16 @@ export function DesktopApps({ text, projects, removed, restore, launch }: {
   const [active, setActive] = useState<typeof apps[number] | null>(null)
   const [note, setNote] = useState(() => readDeskValue("note") || "")
   const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => { if (active) dialog.current?.showModal() }, [active])
+  useEffect(() => {
+    if (!active) return
+    dialog.current?.showModal()
+    if (active.id === "calculator") dialog.current?.querySelector("output")?.focus()
+  }, [active])
   return <>
     <div className="desk-apps">{apps.map(app => <DeskItem key={app.id} id={app.id} className="desk-app-slot">
       <button type="button" className="desk-shortcut" aria-haspopup="dialog" onClick={() => setActive(app)}>
-        {app.id === "computer" ? <img className="desk-glyph" src={computerIcon} alt="" draggable={false}/> : app.id === "trash" ? <img className="desk-glyph" src={trashIcon} alt="" draggable={false}/> : app.id === "notes" ? <img className="desk-glyph" src={notesIcon} alt="" draggable={false}/> : <GlassIcon {...app}/> }<span>{text(app.label[0], app.label[1], app.label[2])}</span>
+        {app.image ? <img className="desk-glyph" src={app.image} alt="" draggable={false}/> : <GamesIcon/>}
+        <span>{text(app.label[0], app.label[1], app.label[2])}</span>
       </button>
     </DeskItem>)}</div>
     <dialog ref={dialog} className="desk-window" aria-labelledby="desk-title" onClose={() => setActive(null)}
@@ -83,6 +93,7 @@ export function DesktopApps({ text, projects, removed, restore, launch }: {
             <button key={name} className="desk-action" onClick={() => restore(name)}><RotateCcw size={18}/>{text("Восстановить", "Restore", "Калыбына келтирүү")} {name}</button>
           ) : <p>{text("Корзина пуста", "Trash is empty", "Себет бош")}</p>)}
           {active.id === "games" && <Pairs text={text}/>}
+          {active.id === "calculator" && <Calculator text={text}/>}
           {active.id === "notes" && <textarea aria-label={text(active.label[0], active.label[1], active.label[2])} placeholder={text("Напиши заметку…", "Write a note…", "Жазуу калтыр…")} value={note} onChange={e => { setNote(e.target.value); saveDeskValue("note", e.target.value) }}/>}
         </div>
       </div>}
