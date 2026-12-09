@@ -22,14 +22,16 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 
 .office-scene .office-slippers {
   position:absolute;
-  left:32%;
-  bottom:12%;
-  width:9.4%;
+  width:4.7%;
   cursor:grab;
   touch-action:none;
   user-select:none;
 }
-.office-slippers:active { cursor:grabbing; }
+.office-slippers--left { left:32%; bottom:12%; }
+.office-slippers--right { left:37%; bottom:12.5%; }
+.office-slippers:active { cursor:grabbing; z-index:1; }
 @media (max-width:640px) {
-  .office-scene .office-slippers { left:20%; bottom:15%; width:14%; }
+  .office-scene .office-slippers { width:7%; }
+  .office-slippers--left { left:20%; bottom:15%; }
+  .office-slippers--right { left:27.5%; bottom:15.5%; }
 }

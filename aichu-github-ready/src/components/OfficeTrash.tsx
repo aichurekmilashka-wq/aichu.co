@@ -17,17 +17,20 @@ const litter = [
   { image:foil, bounds:[7,12,135,119] },
 ]
 
+const binSizeMultiplier = 1.15
+
 type Body = { x:number; y:number; vx:number; vy:number; angle:number; spin:number; size:number; inside:boolean }
 type World = { height:number; floor:number; scale:number; home:number; bin:Body; papers:Body[] }
 type Grab = { index:number; pointer:number; dx:number; dy:number; x:number; y:number; time:number }
 const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi,n))
 function makeWorld(mobile:boolean):World {
   const scale=mobile?1.42:1, floor=mobile?1085:520, home=mobile?915:850
-  return {height:mobile?1238.16:562.8, floor,scale,home,bin:{x:home,y:floor-37*scale,vx:0,vy:0,angle:0,spin:0,size:37*scale,inside:false},papers:Array.from({length:litter.length},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(11+i%3)*scale,inside:true}))}
+  const binSize=37*scale*binSizeMultiplier
+  return {height:mobile?1238.16:562.8, floor,scale,home,bin:{x:home,y:floor-binSize,vx:0,vy:0,angle:0,spin:0,size:binSize,inside:false},papers:Array.from({length:litter.length},(_,i)=>({x:home,y:floor,vx:0,vy:0,angle:i*47,spin:0,size:(11+i%3)*scale,inside:true}))}
 }
-function binExtent(b:Body,s:number) {
+function binExtent(b:Body) {
   const a=b.angle*Math.PI/180
-  return Math.abs(Math.cos(a))*37*s+Math.abs(Math.sin(a))*26*s
+  return (Math.abs(Math.cos(a))+Math.abs(Math.sin(a))*26/37)*b.size
 }
 function litterExtent(body:Body, index:number) {
   const [x,y,width,height]=litter[index].bounds
@@ -66,20 +69,21 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       const w=world.current,b=w.bin,s=w.scale,g=grab.current
       let changed=false
       if(g?.index!==-1){
-        const bottom=binExtent(b,s)
+        const binScale=s*binSizeMultiplier
+        const bottom=binExtent(b)
         if(b.y+bottom<w.floor-.2 || Math.abs(b.vy)>2 || Math.abs(b.vx)>1 || Math.abs(b.spin)>2){
           changed=true;b.vy+=980*s*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.angle+=b.spin*dt
-          const extent=binExtent(b,s)
+          const extent=binExtent(b)
           if(b.y+extent>=w.floor){
             const impact=b.vy
             b.y=w.floor-extent;b.vy=impact>55*s?-impact*.24:0
             b.vx*=.78;b.spin*=.72
             if(impact>180*s){b.spin+=(b.angle>=0?1:-1)*145;spill(w)}
-            if(Math.abs(b.spin)<10&&Math.abs(b.vy)<15){b.angle=Math.round(b.angle/90)*90;b.spin=0;b.y=w.floor-binExtent(b,s)}
+            if(Math.abs(b.spin)<10&&Math.abs(b.vy)<15){b.angle=Math.round(b.angle/90)*90;b.spin=0;b.y=w.floor-binExtent(b)}
             if(Math.abs(b.vx)<2)b.vx=0
           }
-          if(b.x<30*s||b.x>1000-30*s){b.x=clamp(b.x,30*s,1000-30*s);b.vx*=-.25}
-          if(b.y<38*s){b.y=38*s;b.vy=Math.abs(b.vy)*.25}
+          if(b.x<30*binScale||b.x>1000-30*binScale){b.x=clamp(b.x,30*binScale,1000-30*binScale);b.vx*=-.25}
+          if(b.y<38*binScale){b.y=38*binScale;b.vy=Math.abs(b.vy)*.25}
         }
       }
       w.papers.forEach((p,i)=>{
@@ -109,8 +113,8 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
   const move=(e:ReactPointerEvent<SVGSVGElement>)=>{
     const g=grab.current;if(!g||g.pointer!==e.pointerId)return
     const w=world.current,p=g.index===-1?w.bin:w.papers[g.index],q=point(e),now=performance.now(),dt=Math.max((now-g.time)/1000,.016)
-    const s=w.scale,edge=g.index===-1?28*s:p.size
-    const x=clamp(q.x-g.dx,edge,1000-edge),y=clamp(q.y-g.dy,g.index===-1?39*s:edge,w.floor-(g.index===-1?binExtent(p,s):litterExtent(p,g.index)))
+    const s=w.scale,edge=g.index===-1?28*s*binSizeMultiplier:p.size
+    const x=clamp(q.x-g.dx,edge,1000-edge),y=clamp(q.y-g.dy,g.index===-1?39*s*binSizeMultiplier:edge,w.floor-(g.index===-1?binExtent(p):litterExtent(p,g.index)))
     p.vx=clamp((x-g.x)/dt,-900*s,900*s);p.vy=clamp((y-g.y)/dt,-900*s,900*s);p.x=x;p.y=y
     if(g.index===-1){p.angle=clamp(p.vx*.045,-22,22);p.spin=0}
     g.x=x;g.y=y;g.time=now;render()
@@ -119,16 +123,18 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
     const g=grab.current;if(!g||g.pointer!==e.pointerId)return
     const w=world.current,p=g.index===-1?w.bin:w.papers[g.index]
     if(performance.now()-g.time>90||e.type==="pointercancel"){p.vx=0;p.vy=0}
-    if(g.index===-1&&p.y+binExtent(p,w.scale)<w.floor-8*w.scale)p.spin=p.vx*.2||110
+    if(g.index===-1&&p.y+binExtent(p)<w.floor-8*w.scale)p.spin=p.vx*.2||110
     const tilt=w.bin.angle*Math.PI/180
-    const rimX=w.bin.x+30*w.scale*Math.sin(tilt), rimY=w.bin.y-30*w.scale*Math.cos(tilt)
-    if(g.index!==-1&&Math.hypot(p.x-rimX,p.y-rimY)<33*w.scale){p.inside=true;p.vx=0;p.vy=0}
+    const binScale=w.scale*binSizeMultiplier
+    const rimX=w.bin.x+30*binScale*Math.sin(tilt), rimY=w.bin.y-30*binScale*Math.cos(tilt)
+    if(g.index!==-1&&Math.hypot(p.x-rimX,p.y-rimY)<33*binScale){p.inside=true;p.vx=0;p.vy=0}
     grab.current=null;setDragging(false)
     if(svg.current?.hasPointerCapture(e.pointerId))svg.current.releasePointerCapture(e.pointerId)
     render()
   }
   const reset=()=>{world.current=makeWorld(window.matchMedia("(max-width: 640px)").matches);grab.current=null;setDragging(false);render()}
   const w=world.current,b=w.bin,s=w.scale
+  const binScale=s*binSizeMultiplier
   void frame
   return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
@@ -137,11 +143,11 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
       </clipPath>
       <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".18"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
     </defs>
-    <ellipse cx={b.x} cy={w.floor-.5*s} rx={20*s} ry={2.8*s} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b,s))/250,.1,1)} pointerEvents="none"/>
+    <ellipse cx={b.x} cy={w.floor-.5*s} rx={20*binScale} ry={2.8*binScale} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b))/250,.1,1)} pointerEvents="none"/>
     {w.papers.map((p,i)=>!p.inside && <ellipse key={i} className="office-litter-shadow"
       cx={p.x} cy={w.floor} rx={p.size*.85} ry={p.size*.22} fill={`url(#${id}shadow)`}
       opacity={clamp(1-(w.floor-p.y-litterExtent(p,i))/(45*s),0,1)} pointerEvents="none"/>)}
-    <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${s})`}>
+    <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${binScale})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
       <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
       <g clipPath={`url(#${id}contents)`} pointerEvents="none">

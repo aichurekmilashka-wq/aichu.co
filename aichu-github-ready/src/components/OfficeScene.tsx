@@ -2,21 +2,22 @@ import { useRef, useState, type PointerEvent } from "react"
 import office from "@/assets/atelier/office-day.webp"
 import mobileOffice from "@/assets/atelier/office-day-mobile.webp"
 import "./office-scene.css"
-import slippers from "@/assets/atelier/office-slippers.webp"
+import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
+import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import OfficeTrash from "./OfficeTrash"
 
-export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
+function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; alt:string }) {
   const [slipperPosition, setSlipperPosition] = useState<{ left:number; top:number } | null>(null)
   const slipperGrab = useRef<{ pointer:number; x:number; y:number } | null>(null)
 
-  function grabSlippers(event:PointerEvent<HTMLImageElement>) {
+  function grabSlipper(event:PointerEvent<HTMLImageElement>) {
     if (event.button !== 0 || slipperGrab.current) return
     const box = event.currentTarget.getBoundingClientRect()
     slipperGrab.current = { pointer:event.pointerId, x:event.clientX-box.left, y:event.clientY-box.top }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  function moveSlippers(event:PointerEvent<HTMLImageElement>) {
+  function moveSlipper(event:PointerEvent<HTMLImageElement>) {
     const grab = slipperGrab.current
     if (grab?.pointer !== event.pointerId) return
     const image = event.currentTarget
@@ -26,10 +27,19 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
     setSlipperPosition({ left:left/scene.width*100, top:top/scene.height*100 })
   }
 
-  function releaseSlippers(event:PointerEvent<HTMLImageElement>) {
+  function releaseSlipper(event:PointerEvent<HTMLImageElement>) {
     if (slipperGrab.current?.pointer === event.pointerId) slipperGrab.current = null
   }
 
+  return <img className={`office-slippers office-slippers--${side}`} src={src} alt={alt}
+    draggable={false}
+    style={slipperPosition ? { left:`${slipperPosition.left}%`, top:`${slipperPosition.top}%`, bottom:"auto" } : undefined}
+    onPointerDown={grabSlipper} onPointerMove={moveSlipper}
+    onLostPointerCapture={releaseSlipper}
+    onDoubleClick={()=>setSlipperPosition(null)} />
+}
+
+export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
   return (
     <section id="about" className="office-scene" aria-labelledby="office-title">
       <h1 id="office-title" className="sr-only">
@@ -44,13 +54,10 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
             "Ак фондо жыгач иш үстөлү, бут койгучтуу кочкул кызыл кресло жана кызыл телефон."
           )} />
       </picture>
-      <img className="office-slippers" src={slippers} width={157} height={85}
-        alt={text("Пушистые тапочки", "Fluffy slippers", "Үлпүлдөк тапочкалар")}
-        draggable={false}
-        style={slipperPosition ? { left:`${slipperPosition.left}%`, top:`${slipperPosition.top}%`, bottom:"auto" } : undefined}
-        onPointerDown={grabSlippers} onPointerMove={moveSlippers}
-        onLostPointerCapture={releaseSlippers}
-        onDoubleClick={()=>setSlipperPosition(null)} />
+      <OfficeSlipper side="left" src={leftSlipper}
+        alt={text("Левый пушистый тапочек", "Left fluffy slipper", "Сол үлпүлдөк тапочка")} />
+      <OfficeSlipper side="right" src={rightSlipper}
+        alt={text("Правый пушистый тапочек", "Right fluffy slipper", "Оң үлпүлдөк тапочка")} />
       <OfficeTrash text={text} />
     </section>
   )
