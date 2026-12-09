@@ -106,14 +106,15 @@ export default function OfficeTrash({text}:{text:(ru:string,en:string,ky:string)
   void frame
   return <div className="office-trash-overlay" style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none"}}><svg width="100%" height="100%" preserveAspectRatio="none" ref={svg} className={"office-trash-layer"+(dragging?" is-dragging":"")} viewBox={`0 0 1000 ${w.height}`} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label={text("Интерактивная корзина","Interactive wastebasket","Интерактивдүү таштанды челек")}>
     <defs>
-      <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".28"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
+      <radialGradient id={id+"shadow"}><stop stopColor="#292929" stopOpacity=".18"/><stop offset="1" stopColor="#555" stopOpacity="0"/></radialGradient>
     </defs>
-    <ellipse cx={b.x} cy={w.floor+1} rx={30*s} ry={5*s} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b,s))/250,.1,1)} pointerEvents="none"/>
+    <ellipse cx={b.x} cy={w.floor-.5*s} rx={20*s} ry={2.8*s} fill={`url(#${id}shadow)`} opacity={clamp(1-(w.floor-b.y-binExtent(b,s))/250,.1,1)} pointerEvents="none"/>
     <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${s})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
       <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
       {w.papers.filter(p=>p.inside).map((_,i)=><path key={i} d="M-8 -4L-3 -8 3 -6 8 -1 4 5 -4 7 -9 2Z" transform={`translate(${(i-2)*6} ${19-(i%2)*6}) rotate(${i*35})`} fill="#dedbd6" fillOpacity=".42" stroke="#aaa9a5" strokeWidth=".55" pointerEvents="none"/>)}
-      <path className="office-trash-outline" d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="none" stroke="white" strokeWidth="2" strokeLinejoin="round" pointerEvents="none"/>
+      <ellipse cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="#383838" strokeWidth="1.25" pointerEvents="none"/>
+      <ellipse className="office-trash-outline" cx="0" cy="-30.4" rx="25.2" ry="5.1" fill="none" stroke="white" strokeWidth=".8" pointerEvents="none"/>
     </g>
     {w.papers.map((p,i)=>p.inside?null:<g key={i} className="office-trash-object office-paper" role="button" tabIndex={0} aria-label={text("Смятая бумага. Перетащите в урну.","Crumpled paper. Drag into the basket.","Бырышкан кагаз. Челекке сүйрөңүз.")} onPointerDown={e=>down(e,i)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();p.inside=true;render()}}} transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) scale(${p.size/9})`}>
       <path d="M-9 -3L-6 -8 -1 -7 4 -9 9 -3 8 3 3 8 -3 7 -8 4Z" fill="#efeeeb" stroke="#aaa9a5" strokeWidth=".75"/>

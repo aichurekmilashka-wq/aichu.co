@@ -19,3 +19,14 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-trash-outline { opacity:0; transition:opacity .15s ease; filter:drop-shadow(0 0 1px #575757); }
 .office-trash-object:hover .office-trash-outline,.office-trash-object:focus-visible .office-trash-outline { opacity:1; }
 @media(prefers-reduced-motion:reduce) { .office-trash-outline { transition:none; } }
+
+.office-scene .office-slippers {
+  position:absolute;
+  left:40%;
+  bottom:6%;
+  width:9.4%;
+  pointer-events:none;
+}
+@media (max-width:640px) {
+  .office-scene .office-slippers { left:30%; bottom:10%; width:14%; }
+}
