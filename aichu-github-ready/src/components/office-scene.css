@@ -1,4 +1,4 @@
-html:has(.atelier-page), .atelier-page, .atelier-page > header { background-color:#f4f1ed }
+html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.aichu-light > header { background-color:#fff }
 .atelier-page > footer { color:#354044 }
 .office-scene { scroll-margin-top:5rem }
 .office-scene picture {
