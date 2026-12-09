@@ -71,6 +71,7 @@ export function DesktopApps({ text, projects, removed, restore, launch }: {
   const [active, setActive] = useState<typeof apps[number] | null>(null)
   const [note, setNote] = useState(() => readDeskValue("note") || "")
   const dialog = useRef<HTMLDialogElement>(null)
+  const isCalculator = active?.id === "calculator"
   useEffect(() => {
     if (!active) return
     dialog.current?.showModal()
@@ -83,10 +84,14 @@ export function DesktopApps({ text, projects, removed, restore, launch }: {
         <span>{text(app.label[0], app.label[1], app.label[2])}</span>
       </button>
     </DeskItem>)}</div>
-    <dialog ref={dialog} className="desk-window" aria-labelledby="desk-title" onClose={() => setActive(null)}
+    <dialog ref={dialog} className={isCalculator ? "desk-window desk-calculator-window" : "desk-window"}
+      aria-labelledby="desk-title" onClose={() => setActive(null)}
       onClick={e => { if (e.target === dialog.current) dialog.current?.close() }}>
       {active && <div>
-        <div className="desk-title"><h2 id="desk-title">{text(active.label[0], active.label[1], active.label[2])}</h2><button aria-label={text("Закрыть", "Close", "Жабуу")} onClick={() => dialog.current?.close()}><X size={19}/></button></div>
+        <div className="desk-title">
+          <h2 id="desk-title" className={isCalculator ? "sr-only" : undefined}>{text(active.label[0], active.label[1], active.label[2])}</h2>
+          <button type="button" aria-label={text("Закрыть", "Close", "Жабуу")} onClick={() => dialog.current?.close()}><X size={19}/></button>
+        </div>
         <div className="desk-body">
           {active.id === "computer" && projects.map((name, i) => <button key={name} className="desk-action" onClick={() => { dialog.current?.close(); launch(i) }}><Folder size={20}/>{name}</button>)}
           {active.id === "trash" && (removed.length ? removed.map(name =>

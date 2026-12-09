@@ -76,7 +76,7 @@ export function Calculator({ text }: { text: (ru: string, en: string, ky: string
     event.preventDefault()
     enter(key)
   }}>
-    <output tabIndex={0} className="desk-calculator-display" aria-label={text("Результат", "Result", "Жыйынтык")}>
+    <output tabIndex={-1} className="desk-calculator-display" aria-label={text("Результат", "Result", "Жыйынтык")}>
       {state.display === "error" ? text("Ошибка", "Error", "Ката") : state.display.replace(".", text(",", ".", ","))}
     </output>
     <div className="desk-calculator-keys">

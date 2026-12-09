@@ -117,6 +117,13 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 .desk-cards button:disabled { background:#d8e4dc; color:#485f4d }
 .desk-app-slot:has(> [data-desk-id="calculator"]) { --item-height:112px; height:var(--item-height) }
 [data-desk-id="calculator"] .desk-glyph { width:auto; height:80px; flex-shrink:0 }
+.desk-calculator-window {
+  padding:0 12px 12px; max-height:calc(100dvh - 16px);
+  background:transparent; border:0; border-radius:0; box-shadow:none;
+}
+.desk-calculator-window .desk-title { justify-content:flex-end; padding:0; border:0 }
+.desk-calculator-window .desk-title button { color:#ef384b }
+.desk-calculator-window .desk-body { padding:0 }
 .desk-calculator {
   display:grid; gap:12px; padding:14px; border:1px solid #400b14; border-radius:18px;
   background:linear-gradient(145deg,#782333,#4a111d 70%,#330a12);
@@ -137,7 +144,8 @@ html:has(.atelier-page), .atelier-page, .atelier-page > header {
 .desk-calculator-keys button[data-key="AC"] { grid-column:span 2 }
 .desk-calculator-keys button[data-key="+"] { grid-row:span 2 }
 .desk-calculator-keys button:hover,.desk-calculator-keys button[aria-pressed=true] { background:#9d4655 }
-.desk-calculator :focus-visible { outline:2px solid #ffe4dc; outline-offset:2px }
+.desk-calculator button:focus-visible { outline:2px solid #ffe4dc; outline-offset:2px }
+.desk-calculator-display:focus { outline:none }
 @media(max-width:860px) {
   .desktop-surface { min-height:clamp(360px,65svh,640px); grid-template-rows:auto auto; align-content:center; row-gap:clamp(1rem,5svh,3rem) }
   .folder-slot { --item-width:clamp(86px,26vw,114px) }
