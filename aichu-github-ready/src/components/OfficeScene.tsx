@@ -1,6 +1,7 @@
 import office from "@/assets/atelier/office-day.webp"
 import mobileOffice from "@/assets/atelier/office-day-mobile.webp"
 import "./office-scene.css"
+import OfficeTrash from "./OfficeTrash"
 
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
   return (
@@ -17,6 +18,7 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
             "Ак фондо жыгач иш үстөлү, бут койгучтуу кочкул кызыл кресло жана кызыл телефон."
           )} />
       </picture>
+      <OfficeTrash text={text} />
     </section>
   )
 }
