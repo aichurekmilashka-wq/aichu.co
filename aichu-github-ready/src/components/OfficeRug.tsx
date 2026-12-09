@@ -1,14 +1,18 @@
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type Ref } from "react"
 import rug from "@/assets/atelier/office-rug.webp"
+import backing from "@/assets/atelier/office-rug-backing.webp"
+import dust from "@/assets/atelier/office-rug-dust.webp"
 import paper from "@/assets/atelier/litter-paper.webp"
 
 type Point = { x:number; y:number }
 const corners = [
   { x:70,y:8 }, { x:530,y:8 }, { x:565,y:194 }, { x:35,y:194 },
 ]
-const dust = [
-  [.17,.14,1.4],[.44,.15,1.7],[.25,.25,1.2],[.4,.28,2.4],[.14,.47,1.1],
-  [.62,.19,1.7],[.23,.38,2.1],[.51,.1,1.1],[.12,.33,1.2],[.29,.57,1.3],
+const dustPatches = [
+  {x:116,y:22,angle:12,scale:.82},
+  {x:478,y:28,angle:-19,scale:.9},
+  {x:516,y:166,angle:9,scale:1.04},
+  {x:84,y:169,angle:-15,scale:.88},
 ]
 const clamp = (value:number,min:number,max:number)=>Math.max(min,Math.min(max,value))
 const mix = (a:Point,b:Point,t:number)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
@@ -159,12 +163,21 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
     <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <clipPath id={id}><polygon points={points(flat)}/></clipPath>
+        <clipPath id={id+"uncovered"}>
+          <path clipRule="evenodd" d={`M-900 -900H1500V1100H-900Z M${points(flat)}Z`}/>
+        </clipPath>
+        <clipPath id={id+"dust-floor"}><polygon points={points(corners)}/></clipPath>
         <clipPath id={id+"fold"}>
           <path d={`M${fold.before.x} ${fold.before.y}L${fold.after.x} ${fold.after.y}Q${fold.tip.x+10} ${fold.tip.y+15} ${fold.tip.x} ${fold.tip.y}Q${fold.tip.x-10} ${fold.tip.y+15} ${fold.before.x} ${fold.before.y}Z`}/>
         </clipPath>
         <linearGradient id={id+"backing"} x2="0" y2="1">
-          <stop stopColor="#b58b72" stopOpacity=".73"/>
-          <stop offset="1" stopColor="#3e221a" stopOpacity=".83"/>
+          <stop stopColor="#4a2d24" stopOpacity=".32"/>
+          <stop offset=".47" stopColor="#f1d9b8" stopOpacity=".08"/>
+          <stop offset="1" stopColor="#38231f" stopOpacity=".4"/>
+        </linearGradient>
+        <linearGradient id={id+"floor-shadow"} x2="0" y2="1">
+          <stop stopColor="#462e26" stopOpacity=".2"/>
+          <stop offset="1" stopColor="#462e26" stopOpacity="0"/>
         </linearGradient>
         <linearGradient id={id+"roll"} x2="0" y2="1">
           <stop stopColor="#543027" stopOpacity=".62"/>
@@ -176,19 +189,22 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve}:Props) {
         </pattern>
       </defs>
       <polygon points={points(flat)} transform="translate(0 3)" fill="#584038" opacity=".19"/>
-      {lift>0 && <g opacity={Math.min(1,lift*2)}>
-        <polygon points={points([fold.before,fold.corner,fold.after])} fill="#ebe4dc"/>
-        {dust.map(([u,v,r],index)=>{
-          const a=mix(fold.corner,fold.before,u)
-          const b=mix(fold.corner,fold.after,v)
-          return <circle key={index} cx={a.x+b.x-fold.corner.x} cy={a.y+b.y-fold.corner.y} r={r} fill="#765a47" opacity=".6"/>
-        })}
-      </g>}
+      <g clipPath={`url(#${id}uncovered)`}>
+        <g transform={`translate(${-offsetInRug.x} ${-offsetInRug.y})`} clipPath={`url(#${id}dust-floor)`}>
+          {dustPatches.map(({x,y,angle,scale})=><image key={x} href={dust}
+            x="-48" y="-25" width="96" height="50" preserveAspectRatio="none"
+            transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}/>)}
+        </g>
+      </g>
+      {lift>0 && <polygon points={points([fold.before,fold.corner,fold.after])}
+        fill={`url(#${id}floor-shadow)`} opacity={lift}/>}
       <image href={rug} width="600" height="200" preserveAspectRatio="none" clipPath={`url(#${id})`}/>
       {lift>0 && <g clipPath={`url(#${id}fold)`}>
-        <rect width="600" height="200" fill="#79513e"/>
-        <image href={rug} width="600" height="200" preserveAspectRatio="none" opacity=".48"/>
+        <image href={backing} x={fold.tip.x-148} y={fold.tip.y-100}
+          width="296" height="200" preserveAspectRatio="none"/>
         <rect width="600" height="200" fill={`url(#${id}backing)`}/>
+        <line x1={fold.before.x} y1={fold.before.y} x2={fold.after.x} y2={fold.after.y}
+          stroke="#543328" strokeOpacity=".64" strokeWidth="2"/>
       </g>}
       {roll>0 && <g>
         <rect x={rollLeft.x} y={rollEdge-11} width={rollRight.x-rollLeft.x} height={14+12*roll}
