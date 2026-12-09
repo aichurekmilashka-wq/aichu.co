@@ -26,12 +26,28 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   cursor:grab;
   touch-action:none;
   user-select:none;
+  transform-origin:center bottom;
+  transform:scaleY(.84);
+  filter:drop-shadow(0 2px 2px rgb(52 36 25 / .22));
+  transition:bottom .3s ease-in, transform .2s ease-out, filter .2s ease-out;
 }
-.office-slippers--left { left:32%; bottom:12%; }
-.office-slippers--right { left:37%; bottom:12.5%; }
-.office-slippers:active { cursor:grabbing; z-index:1; }
+.office-slippers--left { left:32%; bottom:8%; --air-tilt:-12deg; }
+.office-slippers--right { left:37%; bottom:8.5%; --air-tilt:12deg; }
+.office-slippers:hover {
+  filter:drop-shadow(0 0 3px rgb(149 94 60 / .55)) drop-shadow(0 2px 2px rgb(52 36 25 / .22));
+}
+.office-scene .office-slippers.is-airborne {
+  z-index:3;
+  cursor:grabbing;
+  transform:translateY(-9%) rotate(var(--air-tilt)) scale(1.09);
+  filter:drop-shadow(0 7px 5px rgb(52 36 25 / .3));
+  transition:transform .15s ease-out, filter .15s ease-out;
+}
 @media (max-width:640px) {
   .office-scene .office-slippers { width:7%; }
-  .office-slippers--left { left:20%; bottom:15%; }
-  .office-slippers--right { left:27.5%; bottom:15.5%; }
+  .office-slippers--left { left:20%; bottom:13.5%; }
+  .office-slippers--right { left:27.5%; bottom:14%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .office-scene .office-slippers, .office-scene .office-slippers.is-airborne { transition:none; }
 }

@@ -7,14 +7,21 @@ import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import OfficeTrash from "./OfficeTrash"
 
 function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; alt:string }) {
-  const [slipperPosition, setSlipperPosition] = useState<{ left:number; top:number } | null>(null)
+  const [left, setLeft] = useState<number>()
+  const [liftedBottom, setLiftedBottom] = useState<number>()
   const slipperGrab = useRef<{ pointer:number; x:number; y:number } | null>(null)
 
   function grabSlipper(event:PointerEvent<HTMLImageElement>) {
     if (event.button !== 0 || slipperGrab.current) return
-    const box = event.currentTarget.getBoundingClientRect()
-    slipperGrab.current = { pointer:event.pointerId, x:event.clientX-box.left, y:event.clientY-box.top }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const image = event.currentTarget
+    const scene = image.parentElement!
+    slipperGrab.current = {
+      pointer:event.pointerId,
+      x:event.clientX-scene.getBoundingClientRect().left-image.offsetLeft,
+      y:event.clientY-scene.getBoundingClientRect().top-image.offsetTop,
+    }
+    setLiftedBottom((scene.clientHeight-image.offsetTop-image.offsetHeight)/scene.clientHeight*100)
+    image.setPointerCapture(event.pointerId)
   }
 
   function moveSlipper(event:PointerEvent<HTMLImageElement>) {
@@ -22,21 +29,26 @@ function OfficeSlipper({ side, src, alt }: { side:"left" | "right"; src:string; 
     if (grab?.pointer !== event.pointerId) return
     const image = event.currentTarget
     const scene = image.parentElement!.getBoundingClientRect()
-    const left = Math.max(0, Math.min(scene.width-image.offsetWidth, event.clientX-scene.left-grab.x))
-    const top = Math.max(0, Math.min(scene.height-image.offsetHeight, event.clientY-scene.top-grab.y))
-    setSlipperPosition({ left:left/scene.width*100, top:top/scene.height*100 })
+    const nextLeft = Math.max(0, Math.min(scene.width-image.offsetWidth, event.clientX-scene.left-grab.x))
+    const nextTop = Math.max(0, Math.min(scene.height-image.offsetHeight, event.clientY-scene.top-grab.y))
+    setLeft(nextLeft/scene.width*100)
+    setLiftedBottom((scene.height-nextTop-image.offsetHeight)/scene.height*100)
   }
 
   function releaseSlipper(event:PointerEvent<HTMLImageElement>) {
-    if (slipperGrab.current?.pointer === event.pointerId) slipperGrab.current = null
+    if (slipperGrab.current?.pointer !== event.pointerId) return
+    slipperGrab.current = null
+    setLiftedBottom(undefined)
   }
 
-  return <img className={`office-slippers office-slippers--${side}`} src={src} alt={alt}
+  const airborne = liftedBottom !== undefined
+
+  return <img className={`office-slippers office-slippers--${side}${airborne ? " is-airborne" : ""}`} src={src} alt={alt}
     draggable={false}
-    style={slipperPosition ? { left:`${slipperPosition.left}%`, top:`${slipperPosition.top}%`, bottom:"auto" } : undefined}
+    style={{ left:left === undefined ? undefined : `${left}%`, bottom:airborne ? `${liftedBottom}%` : undefined }}
     onPointerDown={grabSlipper} onPointerMove={moveSlipper}
     onLostPointerCapture={releaseSlipper}
-    onDoubleClick={()=>setSlipperPosition(null)} />
+    onDoubleClick={()=>setLeft(undefined)} />
 }
 
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
