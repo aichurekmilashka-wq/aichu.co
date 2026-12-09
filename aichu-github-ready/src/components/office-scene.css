@@ -201,3 +201,17 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   height:100%;
   object-fit:contain;
 }
+
+/* Seated portrait sits behind the desk, without intercepting scene gestures. */
+.office-scene .office-aichu {
+  position:absolute;
+  right:29%;
+  bottom:17%;
+  width:auto;
+  height:46%;
+  object-fit:contain;
+  pointer-events:none;
+}
+@media (max-width:640px) {
+  .office-scene .office-aichu { right:20%; bottom:19%; height:29%; }
+}
