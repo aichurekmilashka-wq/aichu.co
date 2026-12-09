@@ -4,7 +4,6 @@ import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
 import wallGallery from "@/assets/atelier/office-wall-gallery.webp"
 import desk from "@/assets/atelier/office-desk.webp"
-import aichu from "@/assets/atelier/office-aichu.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import OfficeRug from "./OfficeRug"
@@ -123,8 +122,6 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
-      <img className="office-aichu" src={aichu} draggable={false}
-        alt={text("Айчурек в кресле с книгой", "Aichurek in a chair with a book", "Айчүрөк креслодо китеп менен")} />
       <div className="office-desk">
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
