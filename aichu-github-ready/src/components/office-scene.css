@@ -449,7 +449,8 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   position:absolute;
   inset:30% 0 10% -38%;
   clip-path:polygon(30% 0,46% 3%,78% 100%,0 100%);
-  background:radial-gradient(ellipse 44% 88% at 38% 0,#ffffff4a,#ffffff10 38%,transparent 90%);
+  filter:blur(3px);
+  background:radial-gradient(ellipse 44% 88% at 38% 0,#ffffff32,#ffffff0c 38%,transparent 90%);
 }
 .office-desk:has(.office-lamp[aria-pressed="true"]) .studio-table::before {
   background:radial-gradient(ellipse 34% 150% at 70% 55%,#fff 5%,#f8f8f6 39%,#d1d1ce 85%,#cacac9);
@@ -639,11 +640,11 @@ html:has(.atelier-page.aichu-night), .atelier-page.aichu-night, .atelier-page.ai
   background:
     radial-gradient(ellipse 11% 1.65% at var(--pool),#ffffff20,transparent),
     radial-gradient(ellipse 1.8% 1.1% at var(--bulb),#ffffff55,transparent),
-    radial-gradient(ellipse 25% 24% at var(--pool),transparent 7%,#0a14282b 26%,#0a14288c 66%,#060f24bd 100%);
+    radial-gradient(ellipse 26% 20% at var(--pool),transparent 7%,#0a14282b 26%,#0a14288c 66%,#060f24bd 100%);
 }
 .aichu-night .office-scene:has(.office-lamp[aria-pressed="true"])::before {
   background:
-    radial-gradient(ellipse 17% 15% at var(--pool),#ffffff80,#f1f1f126 55%,transparent),
+    radial-gradient(ellipse 16% 11% at var(--pool),#ffffff80,#f1f1f126 55%,transparent),
     radial-gradient(ellipse 30% 10% at 53% 64%,#180e0c99,transparent);
 }
 .aichu-night .office-lamp[aria-pressed="true"]::after { filter:brightness(1.06); }

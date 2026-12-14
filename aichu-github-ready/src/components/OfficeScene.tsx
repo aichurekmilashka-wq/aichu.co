@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import "./office-scene.css"
+import { WallNotes } from "./WallNotes"
 import copier from "@/assets/atelier/copier.webp"
 import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
@@ -313,6 +314,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       <StudioClock />
+      <WallNotes text={text} />
       <div className="studio-printer" data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
         <img src={copier} draggable={false} alt={text("Напольный принтер","Floor-standing printer","Жерге коюлуучу принтер")} />
         <button type="button" className="copier-lid" aria-expanded={lid} onClick={()=>setLid(!lid)}

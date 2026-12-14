@@ -1,0 +1,31 @@
+.note-pad {
+  position:absolute; z-index:2; left:32%; top:46%; width:4.7%; height:5.2%;
+  border:0; background:none; padding:0; cursor:pointer;
+  filter:drop-shadow(1px 2px 2px #30240e55);
+}
+.note-pad::before,.note-pad::after { content:""; position:absolute; inset:39% 0 5%; transform:rotate(-4deg) skewX(-26deg); }
+.note-pad::before { background:repeating-linear-gradient(#d5b950 0 1px,#efdc78 1px 2px); }
+.note-pad::after { bottom:25%; top:38%; background:linear-gradient(#fff5a2,#ffeb79); transition:translate .18s; }
+.note-pad:hover::after { translate:0 -3px; }
+.wall-notes { position:absolute; top:10%; left:4%; width:25%; display:grid; grid-template-columns:repeat(3,1fr); gap:1vw; }
+.wall-notes button,.note-sheet {
+  background:linear-gradient(#f6e67e,#fff294 20%,#fff5a8);
+  color:#302d22; box-shadow:1px 3px 6px #30240e38; border:none;
+}
+.wall-notes button { min-width:0; width:100%; aspect-ratio:1; height:auto; contain:size; padding:10%; overflow:hidden; overflow-wrap:anywhere; transform:rotate(-3deg); cursor:pointer; font:1vw/1.18 Georgia,serif; }
+.wall-notes button:nth-child(even) { transform:rotate(4deg); }
+.wall-notes button:hover { transform:scale(1.05); }
+.note-sheet { margin:auto; padding:30px 24px 24px; width:min(340px,88vw); min-height:270px; text-align:left; }
+.note-sheet::backdrop { background:#15192677; }
+.note-sheet small { display:block; margin:8px 0; line-height:1.35; }
+.note-sheet p,.note-sheet textarea { font:21px/1.35 Georgia,serif; white-space:pre-wrap; overflow-wrap:anywhere; }
+.note-sheet textarea { width:100%; height:150px; background:transparent; color:inherit; border:none; padding:5px; user-select:text; -webkit-user-select:text; resize:none; }
+.note-sheet button { cursor:pointer; border:0; }
+.note-sheet button:disabled { opacity:.5; }
+.note-sheet form button { display:block; margin-left:auto; background:#302d22; color:white; padding:8px 14px; border-radius:20px; font-size:14px; }
+.note-close { position:absolute; top:4px; right:10px; font-size:24px; background:transparent; color:inherit; }
+@media(max-width:640px) {
+  .note-pad { left:20%; top:51%; height:7%; width:9%; }
+  .wall-notes { top:3%; left:3%; width:94%; grid-template-columns:repeat(6,1fr); }
+  .wall-notes button { font-size:2vw; }
+}

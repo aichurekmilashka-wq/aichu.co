@@ -1,0 +1,69 @@
+import { useEffect, useRef, useState } from "react"
+import "./wall-notes.css"
+
+type Note = { id:string; message:string }
+const endpoint="https://kbnhwitwttcemvysbeco.supabase.co/functions/v1/wall-notes"
+
+export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string}) {
+  const dialog=useRef<HTMLDialogElement>(null)
+  const [notes,setNotes]=useState<Note[]|null>(null)
+  const [draft,setDraft]=useState("")
+  const [reading,read]=useState<Note|null>(null)
+  const [busy,send]=useState(false)
+  const [error,setError]=useState("")
+  useEffect(()=>{
+    const controller=new AbortController()
+    async function refresh(){
+      if(document.hidden)return
+      try {
+        const response=await fetch(endpoint,{signal:controller.signal,cache:"no-store"})
+        if(!response.ok)return
+        const data=await response.json()
+        if(Array.isArray(data))setNotes(data.slice(0,6))
+      } catch { /* Leave existing messages in place while offline. */ }
+    }
+    void refresh()
+    const timer=setInterval(refresh,60000)
+    document.addEventListener("visibilitychange",refresh)
+    return ()=>{controller.abort();clearInterval(timer);document.removeEventListener("visibilitychange",refresh)}
+  },[])
+  const label=t("Оставить послание","Leave a message","Билдирүү калтыруу")
+  function open(note:Note|null){
+    read(note)
+    setError("")
+    dialog.current?.showModal()
+  }
+  async function publish(){
+    if(!draft.trim()||busy)return
+    send(true)
+    setError("")
+    try {
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:draft.trim()})})
+      if(response.status===429)return setError(t("Подожди немного и попробуй снова.","Please wait before posting again.","Бир аз күтө тур."))
+      if(!response.ok)throw Error()
+      const note:Note=await response.json()
+      if(!note.id||typeof note.message!=="string")throw Error()
+      setNotes(old=>[note,...(old||[]).filter(n=>n.id!==note.id)].slice(0,6))
+      setDraft("")
+      dialog.current?.close()
+    } catch {setError(t("Не опубликовано. Проверь текст и попробуй ещё раз.","Not posted. Check the message and retry.","Жарыяланган жок. Кайра аракет кыл."))}
+    finally {send(false)}
+  }
+  if(!notes)return null
+  return <>
+    <button className="note-pad" type="button" aria-label={label} title={label} onClick={()=>open(null)} />
+    <div className="wall-notes">
+      {notes.map(note=><button type="button" key={note.id} dir="auto" onClick={()=>open(note)}>{note.message}</button>)}
+    </div>
+    <dialog className="note-sheet" ref={dialog} aria-label={label} onCancel={e=>{if(busy)e.preventDefault()}}>
+      <button className="note-close" type="button" disabled={busy} aria-label={t("Закрыть","Close","Жабуу")} onClick={()=>dialog.current?.close()}>×</button>
+      {reading?<p dir="auto">{reading.message}</p>:<form onSubmit={e=>{e.preventDefault();void publish()}}>
+        <strong>{label}</strong>
+        <small>{t("Текст увидят все посетители. Не указывай личные данные.","Everyone can read this. Leave out personal details.","Баары көрөт. Жеке маалымат жазба.")}</small>
+        <textarea autoFocus aria-label={label} required maxLength={100} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} />
+        {error&&<small role="alert">{error}</small>}
+        <button disabled={busy||!draft.trim()}>{busy?"…":t("Повесить на стену","Post on the wall","Дубалга илүү")}</button>
+      </form>}
+    </dialog>
+  </>
+}
