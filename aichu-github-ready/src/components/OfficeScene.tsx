@@ -153,9 +153,30 @@ function OfficeChair({label}:{label:string}) {
   const drag = useRef<{id:number; x:number; start:number; distance:number} | null>(null)
   const moved = useRef(false)
   const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
+  const chair = useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    const button = chair.current
+    if (!button) return
+    let total = 0
+    let last = 0
+    const swivel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return
+      event.preventDefault()
+      const delta = event.deltaY * (event.deltaMode===1 ? 16 : event.deltaMode===2 ? 80 : 1)
+      if (event.timeStamp-last>180 || total*delta<0) total=0
+      last=event.timeStamp
+      total+=delta
+      if (Math.abs(total)<40) return
+      const step=Math.sign(total)
+      total=0
+      setView(v=>(v+step+8)%8)
+    }
+    button.addEventListener("wheel",swivel,{passive:false})
+    return ()=>button.removeEventListener("wheel",swivel)
+  },[])
   const shown = position
   return <div className="chair-track">
-    <button type="button" className="office-chair" title={label} aria-label={label}
+    <button ref={chair} type="button" className="office-chair" title={label} aria-label={label}
       style={{left:shown+"%",transform:`translateX(-${shown}%)`}}
       onPointerDown={event=>{
         if(event.button!==0 || drag.current) return
@@ -268,18 +289,44 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       <span className="studio-books" aria-hidden="true" />
       <div className="office-desk">
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true">
-          <path d="M898 26 Q973 16 968 112 C969 190 931 322 971 368 C992 393 1020 358 1073 376 S1140 392 1177 386"
-            fill="none" stroke="#262727" strokeWidth="2.8" strokeLinecap="round" />
+          <g fill="none" strokeLinecap="round">
+            <path d="M325 0 C319 108 666 34 899 55 S957 337 1036 351 Q1052 352 1052 366"
+              stroke="#323335" strokeWidth="2.4" />
+            <path d="M1145 380 C1220 389 1246 335 1338 355 S1500 388 1700 330"
+              stroke="#777" strokeWidth="5" opacity=".22" transform="translate(0 3)" />
+            <path d="M1145 380 C1220 389 1246 335 1338 355 S1500 388 1700 330"
+              stroke="#48494b" strokeWidth="4" />
+          </g>
+          <g transform="translate(1032 359) rotate(6)">
+            <ellipse cx="57" cy="21" rx="66" ry="11" fill="#26272a" opacity=".2" style={{filter:"blur(4px)"}} />
+            <rect x="106" y="6" width="17" height="9" rx="3" fill="#858582" />
+            <rect width="114" height="24" rx="6" fill="#949491" stroke="#797977" />
+            <rect width="114" height="16" rx="6" fill="#fafaf8" stroke="#babab7" />
+            {[19,55,91].map(x=><g key={x} transform={`translate(${x} 8)`}>
+              <ellipse rx="13" ry="5.6" fill="#b9b9b7" />
+              <ellipse cy="1" rx="12" ry="4.6" fill="#dededb" />
+              <path d="M-5 0h.5 M5 0h.5" stroke="#424345" strokeWidth="3" strokeLinecap="round" />
+            </g>)}
+            <rect x="5" y="-10" width="28" height="21" rx="4" fill="#242527" />
+            <rect x="5" y="-11" width="28" height="9" rx="4" fill="#494a4d" />
+            <rect x="45" y="-3" width="20" height="14" rx="5" fill="#242527" />
+            <ellipse cx="55" cy="-3" rx="10" ry="4" fill="#48494c" />
+          </g>
         </svg>
         <OfficeChest handle={text("Выдвинуть тумбу","Pull pedestal forward","Комодду жылдыруу")} labels={[
           text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
           text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
           text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
         ]} />
-        <OfficeChair label={text("Кресло. Нажмите для поворота, перетащите вдоль стола","Chair. Click to swivel, drag along the desk","Кресло. Буруу үчүн басыңыз, жылдыруу үчүн сүйрөңүз")} />
+        <OfficeChair label={text("Кресло. Крутите колёсико мыши или нажмите для поворота, перетащите вдоль стола","Chair. Scroll or click to swivel, drag along the desk","Кресло. Буруу үчүн чычкандын дөңгөлөгүн айлантыңыз же басыңыз, жылдыруу үчүн сүйрөңүз")} />
         <div className="studio-table" role="img" aria-label={text("Белый письменный стол","White desk","Ак жазуу үстөлү")}>
           <i /><i /><i /><i />
         </div>
+        <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true" fill="none" strokeLinecap="round">
+          <path d="M366 16 C350 9 325 14 325 0" stroke="#323335" strokeWidth="2.4" />
+          <path d="M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1006 317 1065 333 Q1088 338 1087 362"
+            stroke="#232427" strokeWidth="3.3" />
+        </svg>
         <span className="studio-printer" aria-hidden="true" />
         <button type="button" className="studio-phone" onClick={onPhone}
           aria-label={text("Телефон — способы связи", "Phone — contact options", "Телефон — байланыш жолдору")} />
