@@ -254,6 +254,8 @@ function OfficeItem({ name, label, lit=false }: { lit?:boolean; name: "lamp" | "
 }
 
 export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; night:boolean; text: (ru: string, en: string, ky: string) => string }) {
+  const [lid,setLid]=useState(false)
+  const [tray,setTray]=useState(false)
   const basket = useRef<WastebasketHandle>(null)
   const rugDropZone = useRef<HTMLButtonElement>(null)
   const [collectedDust,setCollectedDust] = useState<ReadonlySet<number>>(new Set())
@@ -311,8 +313,12 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       <StudioClock />
-      <div className="studio-printer">
+      <div className="studio-printer" data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
         <img src={copier} draggable={false} alt={text("Напольный принтер","Floor-standing printer","Жерге коюлуучу принтер")} />
+        <button type="button" className="copier-lid" aria-expanded={lid} onClick={()=>setLid(!lid)}
+          aria-label={text("Крышка сканера","Scanner lid","Сканердин капкагы")}><span /></button>
+        <button type="button" className="copier-tray" aria-expanded={tray} onClick={()=>setTray(!tray)}
+          aria-label={text("Лоток для бумаги","Paper tray","Кагаз салгыч")} />
       </div>
       <span className="studio-books" aria-hidden="true" />
       <div className="office-desk">
