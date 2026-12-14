@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type PointerEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react"
 import "./office-scene.css"
 import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
@@ -14,58 +14,116 @@ type SlipperProps = {
   src:string
   alt:string
   initialLeft?:number
-  onDeposit:(side:SlipperSide,x:number,y:number)=>void
+  onDeposit:(side:SlipperSide,x:number,y:number)=>boolean
+}
+
+function stepSlipper(p: {x:number; y:number; vx:number; vy:number}, dt:number, maxX:number, maxY:number, gravity:number) {
+  // Pixels, seconds, positive Y upwards from the floor.
+  p.y += p.vy*dt - gravity*dt*dt/2
+  p.vy -= gravity*dt
+  if (p.y > maxY) { p.y = maxY; p.vy = 0 }
+  if (p.y <= 0) {
+    p.y = 0
+    p.vy = p.vy < -gravity*.055 ? -p.vy*.14 : 0
+    p.vx = Math.sign(p.vx)*Math.max(0, Math.abs(p.vx)-gravity*.65*dt)
+  }
+  p.x += p.vx*dt
+  if (p.x < 0 || p.x > maxX) {
+    p.x = Math.min(maxX, Math.max(0,p.x))
+    p.vx *= -.12
+  }
 }
 
 function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) {
-  const [left, setLeft] = useState(initialLeft)
-  const [liftedBottom, setLiftedBottom] = useState<number>()
-  const slipperGrab = useRef<{ pointer:number; x:number; y:number } | null>(null)
+  const [left,setLeft] = useState(initialLeft)
+  const [height,setHeight] = useState(0)
+  const [held,setHeld] = useState(false)
+  const shadow = useRef<HTMLSpanElement>(null)
+  const frame = useRef(0)
+  const motion = useRef({pointer:-1,x:0,y:0,vx:0,vy:0,px:0,py:0,time:0,maxX:0,maxY:0,w:1,h:1})
+  useEffect(()=>()=>cancelAnimationFrame(frame.current),[])
+
+  function paint() {
+    const p = motion.current
+    setLeft(100*p.x/p.w)
+    setHeight(100*p.y/p.h)
+  }
 
   function grabSlipper(event:PointerEvent<HTMLImageElement>) {
-    if (event.button !== 0 || slipperGrab.current) return
+    const p = motion.current
+    if (event.button !== 0 || p.pointer !== -1) return
     event.preventDefault()
+    cancelAnimationFrame(frame.current)
     const image = event.currentTarget
     const scene = image.parentElement!
-    slipperGrab.current = {
-      pointer:event.pointerId,
-      x:event.clientX-scene.getBoundingClientRect().left-image.offsetLeft,
-      y:event.clientY-scene.getBoundingClientRect().top-image.offsetTop,
-    }
-    setLiftedBottom((scene.clientHeight-image.offsetTop-image.offsetHeight)/scene.clientHeight*100)
+    const floor = shadow.current!.offsetTop + shadow.current!.offsetHeight
+    Object.assign(p,{pointer:event.pointerId,x:image.offsetLeft,y:Math.max(0,floor-image.offsetTop-image.offsetHeight),
+      px:event.clientX,py:event.clientY,vx:0,vy:0,time:event.timeStamp,w:scene.clientWidth,h:scene.clientHeight,
+      maxX:scene.clientWidth-image.offsetWidth,maxY:floor-image.offsetHeight})
+    setHeld(true)
     image.setPointerCapture(event.pointerId)
   }
 
   function moveSlipper(event:PointerEvent<HTMLImageElement>) {
-    const grab = slipperGrab.current
-    if (grab?.pointer !== event.pointerId) return
-    const image = event.currentTarget
-    const scene = image.parentElement!.getBoundingClientRect()
-    const nextLeft = Math.max(0, Math.min(scene.width-image.offsetWidth, event.clientX-scene.left-grab.x))
-    const nextTop = Math.max(0, Math.min(scene.height-image.offsetHeight, event.clientY-scene.top-grab.y))
-    setLeft(nextLeft/scene.width*100)
-    setLiftedBottom((scene.height-nextTop-image.offsetHeight)/scene.height*100)
+    const p = motion.current
+    if (p.pointer !== event.pointerId) return
+    const x = Math.max(0,Math.min(p.maxX,p.x+event.clientX-p.px))
+    const y = Math.max(0,Math.min(p.maxY,p.y+p.py-event.clientY))
+    const dt = Math.max(.004,(event.timeStamp-p.time)/1000)
+    const blend = Math.min(1,dt/.035)
+    p.vx += ((x-p.x)/dt-p.vx)*blend
+    p.vy += ((y-p.y)/dt-p.vy)*blend
+    Object.assign(p,{x,y,px:event.clientX,py:event.clientY,time:event.timeStamp})
+    paint()
   }
 
   function releaseSlipper(event:PointerEvent<HTMLImageElement>) {
-    if (slipperGrab.current?.pointer !== event.pointerId) return
-    slipperGrab.current = null
-    setLiftedBottom(undefined)
-    if(event.type==="pointerup") onDeposit(side,event.clientX,event.clientY)
+    const p = motion.current
+    if (p.pointer !== event.pointerId) return
+    p.pointer = -1
+    setHeld(false)
+    if (event.type==="pointerup" && onDeposit(side,event.clientX,event.clientY)) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHeight(0)
+      return
+    }
+    const speed = Math.hypot(p.vx,p.vy)
+    const scale = event.type==="pointerup" ? Math.min(1,2*p.h/Math.max(1,speed))*Math.max(0,1-(event.timeStamp-p.time)/90) : 0
+    p.vx *= scale
+    p.vy *= scale
+    // Approximate scale from the 75 cm desk and its rendered height.
+    const desk = event.currentTarget.parentElement!.querySelector<HTMLElement>(".office-desk")
+    const gravity = 9.81*(desk?.offsetHeight || p.h*.3)/.75
+    let last = performance.now()
+    function tick(now:number) {
+      let dt = Math.min(.08,(now-last)/1000)
+      last = now
+      while (dt>0) {
+        const step = Math.min(dt,1/120)
+        stepSlipper(p,step,p.maxX,p.maxY,gravity)
+        dt -= step
+      }
+      paint()
+      if (p.y || p.vy || p.vx) frame.current = requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
   }
 
-  const airborne = liftedBottom !== undefined
-
-  return <img className={`office-slippers office-slippers--${side}${airborne ? " is-airborne" : ""}`} src={src} alt={alt}
-    draggable={false}
-    style={{ left:left === undefined ? undefined : `${left}%`, bottom:airborne ? `${liftedBottom}%` : undefined }}
-    onPointerDown={grabSlipper} onPointerMove={moveSlipper}
-    onPointerUp={releaseSlipper} onLostPointerCapture={releaseSlipper}
-    onDoubleClick={()=>setLeft(undefined)} />
+  const x = left===undefined ? undefined : left+"%"
+  return <>
+    <span ref={shadow} aria-hidden="true" className={`slipper-shadow office-slippers--${side}`}
+      style={{left:x,opacity:1/(1+height*.18)}} />
+    <img className={`office-slippers office-slippers--${side}${held || height>0 ? " is-airborne" : ""}`}
+      src={src} alt={alt} draggable={false}
+      style={{left:x,bottom:`calc(var(--floor) + ${height}%)`}}
+      onPointerDown={grabSlipper} onPointerMove={moveSlipper}
+      onPointerUp={releaseSlipper} onLostPointerCapture={releaseSlipper}
+      onDoubleClick={()=>{cancelAnimationFrame(frame.current);setLeft(undefined);setHeight(0)}} />
+  </>
 }
 
 function OfficeItem({ name, label }: { name: "lamp" | "laptop" | "chest"; label:string }) {
-  const [active, setActive] = useState(false)
+  const [active, setActive] = useState(name === 'laptop')
   return <button type="button" className={`office-item office-${name}`}
     aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)} />
 }
@@ -87,8 +145,9 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
   }
 
   function depositSlipper(side:SlipperSide,x:number,y:number) {
-    if(!basket.current?.depositSlipper(side,x,y)) return
+    if(!basket.current?.depositSlipper(side,x,y)) return false
     setSlippers(current=>({...current,[side]:"inside"}))
+    return true
   }
 
   const ejectSlipper = useCallback((side:SlipperSide,left?:number)=>{
@@ -128,12 +187,13 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
+      <div className="office-chair" aria-hidden="true" />
       <OfficeItem name="chest" label={text("Верхний ящик комода","Top drawer","Үстүңкү суурма")} />
       <div className="office-desk">
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
         <OfficeItem name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
-        <OfficeItem name="laptop" label={text("Экран ноутбука","Laptop screen","Ноутбуктун экраны")} />
+        <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />
       </div>
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
         initialLeft={slippers.left} onDeposit={depositSlipper}

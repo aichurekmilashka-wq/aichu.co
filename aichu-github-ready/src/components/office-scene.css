@@ -6,7 +6,9 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   overflow:hidden;
   scroll-margin-top:5rem;
   aspect-ratio:1672 / 941;
-  background:#fff;
+  background:
+    radial-gradient(ellipse 52% 12% at 52% 69%,#70523b1c,transparent),
+    linear-gradient(to bottom,#fffcf8 0%,#f6f1eb 66%,#e6ded5 69%,#f5f0e9 70%,#fffdfa 100%);
 }
 @media (max-width:640px) {
   .office-scene { aspect-ratio:760 / 941; }
@@ -42,24 +44,33 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   user-select:none;
   transform-origin:center bottom;
   transform:scaleY(.84);
-  transition:bottom .6s cubic-bezier(.42, 0, .58, 1), transform .55s ease-out;
+  transition:transform .1s ease-out;
 }
-.office-slippers--left { left:32%; bottom:8%; --air-tilt:-12deg; }
-.office-slippers--right { left:37%; bottom:8.5%; --air-tilt:12deg; }
+.slipper-shadow {
+  position:absolute;
+  bottom:var(--floor);
+  width:4.7%;
+  height:1.9%;
+  transform:translate(5%,42%);
+  background:radial-gradient(ellipse,#30190c66,transparent 71%);
+  pointer-events:none;
+}
+.office-slippers--left { left:32%; --floor:8%; --air-tilt:-12deg; }
+.office-slippers--right { left:37%; --floor:8.5%; --air-tilt:12deg; }
 @media (hover:hover) {
   .office-slippers:hover { opacity:.9; }
 }
 .office-scene .office-slippers.is-airborne {
   z-index:3;
   cursor:grabbing;
-  transform:translateY(-9%) rotate(var(--air-tilt)) scale(1.09);
+  transform:rotate(var(--air-tilt)) scaleY(.95);
   opacity:1;
   transition:transform .15s ease-out;
 }
 @media (max-width:640px) {
-  .office-scene .office-slippers { width:7%; }
-  .office-slippers--left { left:20%; bottom:13.5%; }
-  .office-slippers--right { left:27.5%; bottom:14%; }
+  .office-scene .office-slippers, .slipper-shadow { width:7%; }
+  .office-slippers--left { left:20%; --floor:13.5%; }
+  .office-slippers--right { left:27.5%; --floor:14%; }
 }
 @media (prefers-reduced-motion:reduce) {
   .office-scene .office-slippers, .office-scene .office-slippers.is-airborne { transition:none; }
@@ -148,7 +159,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   height:41%;
   aspect-ratio:1000 / 968;
   transform:translateX(-50%);
-  filter:drop-shadow(1px 2px 2px rgb(52 34 19 / .22));
+  filter:drop-shadow(1px 2px 2px #34221338) drop-shadow(5px 7px 6px #38241529);
   pointer-events:none;
 }
 @media (max-width:640px) {
@@ -257,10 +268,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
     radial-gradient(ellipse 49% 8% at 50% 85%, var(--light, transparent), transparent);
 }
 .office-lamp[aria-pressed="true"] { --light:#ffd488a6; }
-.office-laptop::before {
-  background:radial-gradient(ellipse 48% 3% at 50% 83%,#180a04bf,transparent),
-    radial-gradient(ellipse 52% 6% at 52% 81%,#23100996,transparent);
-}
+
 .office-chest::before {
   background:radial-gradient(ellipse 7% 2% at 17% 87%,#29130899,transparent),
     radial-gradient(ellipse 7% 2% at 83% 87%,#29130899,transparent),
@@ -272,7 +280,62 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-item[aria-pressed="true"]::after { background-position-y:100%; }
 .office-item:focus-visible { outline:2px solid #875e32; }
 .office-lamp { --column:0%; left:6%; width:20%; bottom:89%; }
-.office-laptop { --column:50%; left:36%; width:28%; bottom:83%; }
+
+.office-chair {
+  position:absolute;
+  left:43%;
+  bottom:23%;
+  width:16%;
+  aspect-ratio:3/4;
+  background:url("../assets/atelier/study.webp") left top / 200% 100% no-repeat;
+  filter:drop-shadow(2px 3px 2px #2c160e42);
+  pointer-events:none;
+}
+.office-scene::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 12% 19% at 55% 56%,#4c2b1c33,transparent),
+    radial-gradient(ellipse 33% 7% at 51% 65%,#4c2b1c36,transparent),
+    radial-gradient(ellipse 13% 17% at 18% 63%,#4c2b1c32,transparent);
+}
+.office-scene:has(.office-lamp[aria-pressed="true"])::before {
+  background-image:
+    radial-gradient(ellipse 15% 21% at 33% 52%,#ffdfa275,transparent),
+    radial-gradient(ellipse 12% 19% at 56% 56%,#4c2b1c42,transparent),
+    radial-gradient(ellipse 33% 7% at 51% 65%,#4c2b1c36,transparent),
+    radial-gradient(ellipse 13% 17% at 18% 63%,#4c2b1c32,transparent);
+}
+.office-scene .office-laptop {
+  left:36%;
+  bottom:93%;
+  width:28%;
+  aspect-ratio:1.53;
+  perspective:35vw;
+  perspective-origin:50% 100%;
+  filter:drop-shadow(1px 2px 1px #32180b59);
+}
+.office-laptop::before {
+  top:71%;
+  background:url("../assets/atelier/study.webp") 96.1% 81.8% / 217% 800% no-repeat;
+}
+.office-scene .office-laptop::after {
+  background:url("../assets/atelier/study.webp") 92.9% 19.5% / 240% 244% no-repeat;
+  transform-origin:50% 100%;
+  transform:rotateX(-72deg);
+  transition:transform .46s cubic-bezier(.3,.1,.24,1);
+}
+.office-scene .office-laptop[aria-pressed="true"]::after { transform:rotateX(0deg); }
+
+@media (max-width:640px) {
+  .office-chair { left:39%; width:25%; bottom:24%; }
+  .office-scene .office-laptop { perspective:46vw; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .office-scene .office-laptop::after { transition:none; }
+}
 .office-chest { --column:100%; left:4%; width:22%; bottom:15.5%; }
 @media (max-width:640px) {
   .office-chest { left:0; width:20%; bottom:19%; }
