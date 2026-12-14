@@ -204,7 +204,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   border-top:1px solid #ffffffeb;
   box-shadow:0 1px 2px #25272924;
 }
-.studio-printer,.studio-phone,.studio-books {
+.studio-printer,.studio-books {
   position:absolute;
   aspect-ratio:1;
   background:var(--studio) 0 0 / 300% 200% no-repeat;
@@ -212,7 +212,34 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   filter:drop-shadow(1px 2px 1px #28282a3b);
 }
 .studio-printer { width:26%; left:2%; bottom:85.7%; }
-.studio-phone { width:13%; left:29%; bottom:89%; background-position:100% 100%; }
+.studio-phone {
+  position:absolute;
+  width:12%;
+  aspect-ratio:1;
+  left:30%;
+  bottom:90%;
+  border:0;
+  padding:0;
+  background:transparent;
+  pointer-events:auto;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.studio-phone::before,.studio-phone::after {
+  content:"";
+  position:absolute;
+  inset:0;
+}
+.studio-phone::before {
+  background:radial-gradient(ellipse 32% 5% at 57% 81%,#18171688,transparent),
+    radial-gradient(ellipse 49% 10% at 54% 79%,#24232755,transparent);
+}
+.studio-phone::after {
+  background:var(--studio) 100% 100% / 300% 200% no-repeat;
+  filter:brightness(1.13) contrast(.9) drop-shadow(1px 1px 1px #23242a40);
+}
+.studio-phone:hover::after { filter:brightness(1.32) contrast(.9) drop-shadow(1px 1px 1px #23242a40); }
+.studio-phone:focus-visible { outline:2px solid currentColor; }
 .studio-books { width:8.7%; left:19.8%; bottom:21%; background-position:100% 0; }
 @media (max-width:640px) {
   .studio-books { width:13%; left:1%; bottom:22%; }
@@ -310,7 +337,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
     radial-gradient(ellipse 44% 7% at 20% 85%,var(--light, transparent),transparent);
 }
 .office-lamp::after { background:var(--studio) 50% 0 / 300% 200% no-repeat; }
-.office-lamp[aria-pressed="true"] { --light:#ffe2ae; }
+.office-lamp[aria-pressed="true"] { --light:#f6f6f5; }
 .office-lamp[aria-pressed="true"] span::after {
   content:"";
   position:absolute;
@@ -320,8 +347,8 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   height:4%;
   border-radius:50%;
   transform:rotate(9deg);
-  background:#fffbe4;
-  box-shadow:0 0 9px 3px #ffd78aba;
+  background:#ffffff;
+  box-shadow:0 0 9px 3px #ffffffa6;
 }
 .office-item:focus-visible { outline:2px solid #555; }
 .chair-track {
@@ -382,7 +409,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 }
 .office-scene:has(.office-lamp[aria-pressed="true"])::before {
   background:
-    radial-gradient(ellipse 14% 20% at var(--bulb),#ffd59470,transparent),
+    radial-gradient(ellipse 14% 20% at var(--bulb),#ffffff70,transparent),
     radial-gradient(ellipse 28% 12% at 50% 67%,#432a181c,transparent);
 }
 .office-scene .office-laptop {
@@ -496,16 +523,16 @@ html:has(.atelier-page.aichu-night), .atelier-page.aichu-night, .atelier-page.ai
 }
 .aichu-night .office-scene:has(.office-lamp[aria-pressed="true"])::after {
   background:
-    radial-gradient(ellipse 10% 3.2% at var(--pool),#ffcb7559,transparent),
-    radial-gradient(ellipse 5% 7% at var(--bulb),#ffc06c52,transparent),
-    radial-gradient(ellipse 35% 49% at var(--bulb),transparent 9%,#371b131c 23%,#09122b85 64%,#030b20bb);
+    radial-gradient(ellipse 10% 3.2% at var(--pool),#ffffff52,transparent),
+    radial-gradient(ellipse 5% 7% at var(--bulb),#ffffff45,transparent),
+    radial-gradient(ellipse 35% 49% at var(--bulb),transparent 9%,#24252a12 23%,#09122b85 64%,#030b20bb);
 }
 .aichu-night .office-scene:has(.office-lamp[aria-pressed="true"])::before {
   background:
-    radial-gradient(ellipse 18% 23% at var(--bulb),#ffd187ca,#eda56a54 55%,transparent),
+    radial-gradient(ellipse 18% 23% at var(--bulb),#f8f8f8bb,#f1f1f14a 55%,transparent),
     radial-gradient(ellipse 30% 10% at 53% 64%,#180e0c99,transparent);
 }
-.aichu-night .office-lamp[aria-pressed="true"]::after { filter:brightness(1.13) drop-shadow(0 1px 5px #ffba6550); }
+.aichu-night .office-lamp[aria-pressed="true"]::after { filter:brightness(1.13) drop-shadow(0 1px 5px #ffffff45); }
 @media (max-width:640px) {
   .office-scene { --bulb:65.9% 43.8%; --pool:64% 57%; }
 }

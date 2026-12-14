@@ -195,7 +195,7 @@ export default function App() {
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       if (!languageMenuRef.current?.contains(event.target as Node)) languageMenuRef.current?.removeAttribute("open")
-      if (!contactMenuRef.current?.contains(event.target as Node)) contactMenuRef.current?.removeAttribute("open")
+      if (!(event.target instanceof Element && event.target.closest(".studio-phone")) && !contactMenuRef.current?.contains(event.target as Node)) contactMenuRef.current?.removeAttribute("open")
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -321,7 +321,13 @@ export default function App() {
           />
         </div>
       </header>
-      <OfficeScene text={rezText} night={night} />
+      <OfficeScene text={rezText} night={night} onPhone={() => {
+        const menu = contactMenuRef.current
+        if (!menu) return
+        languageMenuRef.current?.removeAttribute("open")
+        menu.open = !menu.open
+        if (menu.open) menu.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true })
+      }} />
       <dialog ref={applicationDialogRef} aria-labelledby="application-heading" onClick={(event) => { if (event.target === applicationDialogRef.current) applicationDialogRef.current?.close() }} className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#FDC21E]/30 bg-[#07142D] p-0 text-[#F4EAF0] shadow-2xl backdrop:bg-[#07142D]/75">
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => applicationDialogRef.current?.close()} aria-label={rezText("Закрыть", "Close", "Жабуу")} className="absolute right-5 top-4 rounded-lg px-2 py-1 text-2xl text-[#F4EAF0]/70 hover:text-[#FDC21E]">×</button>

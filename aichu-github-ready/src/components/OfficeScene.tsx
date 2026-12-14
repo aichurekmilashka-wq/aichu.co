@@ -208,7 +208,7 @@ function OfficeItem({ name, label, lit=false }: { lit?:boolean; name: "lamp" | "
   </button>
 }
 
-export function OfficeScene({ text, night }: { night:boolean; text: (ru: string, en: string, ky: string) => string }) {
+export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; night:boolean; text: (ru: string, en: string, ky: string) => string }) {
   const basket = useRef<WastebasketHandle>(null)
   const rugDropZone = useRef<HTMLButtonElement>(null)
   const [collectedDust,setCollectedDust] = useState<ReadonlySet<number>>(new Set())
@@ -281,7 +281,8 @@ export function OfficeScene({ text, night }: { night:boolean; text: (ru: string,
           <i /><i /><i /><i />
         </div>
         <span className="studio-printer" aria-hidden="true" />
-        <span className="studio-phone" aria-hidden="true" />
+        <button type="button" className="studio-phone" onClick={onPhone}
+          aria-label={text("Телефон — способы связи", "Phone — contact options", "Телефон — байланыш жолдору")} />
         <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
         <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />
       </div>
