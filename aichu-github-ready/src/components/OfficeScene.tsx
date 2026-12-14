@@ -123,13 +123,13 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
 }
 
 function OfficeChair({label}:{label:string}) {
-  const [position,setPosition] = useState(50)
+  const [position,setPosition] = useState(15)
   const [view,setView] = useState(0)
   const drag = useRef<{id:number; x:number; start:number; distance:number} | null>(null)
   const moved = useRef(false)
   const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
   // Include the extended footrest when the seat faces either end of the desk.
-  const limit = view===2 || view===6 ? 15 : 11
+  const limit = view===2 || view===6 ? 50 : 44
   const shown = view>0 && view<4 ? Math.min(position,100-limit) :
     view>4 ? Math.max(position,limit) : position
   return <div className="chair-track">
@@ -245,13 +245,13 @@ export function OfficeScene({ text, night }: { night:boolean; text: (ru: string,
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
-      <OfficeChest handle={text("Выдвинуть комод","Pull chest out","Комодду жылдыруу")} labels={[
-        text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
-        text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
-        text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
-      ]} />
-      <OfficeChair label={text("Кресло. Нажмите для поворота, перетащите вдоль стола","Chair. Click to swivel, drag along the desk","Кресло. Буруу үчүн басыңыз, жылдыруу үчүн сүйрөңүз")} />
       <div className="office-desk">
+        <OfficeChest handle={text("Выдвинуть тумбу","Pull pedestal forward","Комодду жылдыруу")} labels={[
+          text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
+          text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
+          text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
+        ]} />
+        <OfficeChair label={text("Кресло. Нажмите для поворота, перетащите вдоль стола","Chair. Click to swivel, drag along the desk","Кресло. Буруу үчүн басыңыз, жылдыруу үчүн сүйрөңүз")} />
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
         <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
