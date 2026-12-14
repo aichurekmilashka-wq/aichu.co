@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { OfficeScene } from "./components/OfficeScene"
 import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaConfigured, isGoogleAnalyticsConfigured, trackEvent } from "./analytics"
 import LiquidNavbar from "@/components/ui/liquid-glass-navbar"
+import { ChromeIcon } from "@/components/ui/chrome-icon"
 import SocialTooltip from "@/components/ui/social-media"
 import { ApplicationRequestError, createApplicationEmail, normalizeApplicationPhone, sendApplicationRequest } from "./lib/application"
 import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Globe2, Moon, Sun } from "lucide-react"
@@ -247,7 +248,7 @@ export default function App() {
                     aria-label={rezText("Способы связи", "Contact options", "Байланыш жолдору")}
                     title={rezText("Способы связи", "Contact options", "Байланыш жолдору")}
                   >
-                    <Phone size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <ChromeIcon icon={Phone} />
                   </summary>
                   <div className="fixed right-3 top-16 z-[70] w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border p-2 shadow-2xl sm:absolute sm:right-0 sm:top-full sm:mt-3 border-neutral-200 bg-white text-neutral-800">
                     <p className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[.16em] opacity-60">
@@ -285,7 +286,7 @@ export default function App() {
                   aria-label={rezText("Открыть анкету", "Open request form", "Өтүнмө формасын ачуу")}
                   title={rezText("Открыть анкету", "Open request form", "Өтүнмө формасын ачуу")}
                 >
-                  <Mail size={19} strokeWidth={1.8} aria-hidden="true" />
+                  <ChromeIcon icon={Mail} />
                 </button>
                 <details ref={languageMenuRef} className="nimbus-language relative">
                   <summary
@@ -294,7 +295,7 @@ export default function App() {
                     aria-label={language === "ru" ? "Выбрать язык" : language === "ky" ? "Тилди тандоо" : "Choose language"}
                     title={language === "ru" ? "Язык" : language === "ky" ? "Тил" : "Language"}
                   >
-                    <Globe2 size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <ChromeIcon icon={Globe2} />
                   </summary>
                   <div className="absolute right-0 top-full z-50 mt-3 w-44 overflow-hidden rounded-xl border p-1 shadow-2xl border-neutral-200 bg-white text-neutral-800">
                     {([["ru", "Русский"], ["en", "English"], ["ky", "Кыргызча"]] as const).map(([code, label]) => (
@@ -314,7 +315,7 @@ export default function App() {
                 </details>
                 <button type="button" className="nimbus-action" onClick={toggleNight}
                   aria-label={rezText("Тёмный режим","Dark mode","Караңгы режим")} aria-pressed={night}>
-                  {night ? <Sun size={19} strokeWidth={1.8} /> : <Moon size={19} strokeWidth={1.8} />}
+                  <ChromeIcon icon={night ? Sun : Moon} />
                 </button>
               </>
             }
