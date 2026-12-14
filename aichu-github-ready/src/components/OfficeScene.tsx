@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import "./office-scene.css"
+import copier from "@/assets/atelier/copier.webp"
 import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
@@ -147,6 +148,29 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
   </>
 }
 
+function StudioClock() {
+  const [time,setTime]=useState(()=>new Date())
+  useEffect(()=>{
+    const timer=window.setInterval(()=>setTime(new Date()),1000)
+    return ()=>window.clearInterval(timer)
+  },[])
+  const minutes=time.getMinutes()+time.getSeconds()/60
+  return <div className="studio-clock" role="img" aria-label={time.toLocaleTimeString()}>
+    <svg viewBox="-50 -50 100 100" aria-hidden="true">
+      {Array.from({length:60},(_,i)=><path key={i} d={i%5 ? "M0 -47v2" : "M0 -47v5"}
+        transform={`rotate(${i*6})`} stroke="#383838" strokeWidth={i%5 ? .55 : 1.6} />)}
+      {Array.from({length:12},(_,i)=><text key={i} x={35*Math.sin(i*Math.PI/6)} y={35*-Math.cos(i*Math.PI/6)+4}
+        fontFamily="Arial,sans-serif" fontSize="12" textAnchor="middle" fill="#242425">{i||12}</text>)}
+      <g stroke="#19191a" strokeLinecap="round">
+        <path d="M0 4V-24" strokeWidth="3.6" transform={`rotate(${time.getHours()*30+minutes/2})`} />
+        <path d="M0 5V-39" strokeWidth="2.4" transform={`rotate(${minutes*6})`} />
+        <path d="M0 9V-42" strokeWidth=".85" transform={`rotate(${time.getSeconds()*6})`} />
+      </g>
+      <circle r="2.7" fill="#343435" />
+    </svg>
+  </div>
+}
+
 function OfficeChair({label}:{label:string}) {
   const [position,setPosition] = useState(27)
   const [view,setView] = useState(0)
@@ -286,6 +310,10 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
+      <StudioClock />
+      <div className="studio-printer">
+        <img src={copier} draggable={false} alt={text("Напольный принтер","Floor-standing printer","Жерге коюлуучу принтер")} />
+      </div>
       <span className="studio-books" aria-hidden="true" />
       <div className="office-desk">
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true">
@@ -327,7 +355,6 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
           <path d="M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1006 317 1065 333 Q1088 338 1087 362"
             stroke="#232427" strokeWidth="3.3" />
         </svg>
-        <span className="studio-printer" aria-hidden="true" />
         <button type="button" className="studio-phone" onClick={onPhone}
           aria-label={text("Телефон — способы связи", "Phone — contact options", "Телефон — байланыш жолдору")} />
         <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
