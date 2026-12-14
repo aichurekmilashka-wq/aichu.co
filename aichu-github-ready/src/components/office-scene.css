@@ -161,8 +161,8 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
     radial-gradient(ellipse 3.8% 2.2% at 96% 96%,#210f08bb,transparent),
     radial-gradient(ellipse 2.5% 1.45% at 10% 80%,#210f0899,transparent),
     radial-gradient(ellipse 2.5% 1.45% at 90% 80%,#210f0899,transparent),
-    radial-gradient(ellipse 50% 14% at 52% 85%,#1d0d06a1,transparent),
-    radial-gradient(ellipse 42% 10% at 51% 79%,#25130755,transparent);
+    radial-gradient(ellipse 50% 14% at 52% 85%,#1d161041,transparent),
+    radial-gradient(ellipse 42% 10% at 51% 79%,#251e1628,transparent);
   inset:0 0 -4%;
   background-repeat:no-repeat;
 }
@@ -176,15 +176,15 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .studio-wire { opacity:.84; }
 .studio-table i {
   position:absolute;
-  top:9%;
-  height:91%;
+  top:12%;
+  height:88%;
   width:2.9%;
   background:linear-gradient(90deg,#303336,#17191b 14%,#202225 70%,#090a0b 73%,#151616);
 }
 .studio-table i:nth-child(1) { left:2.6%; }
 .studio-table i:nth-child(2) { right:2.6%; transform:scaleX(-1); }
 .studio-table i:nth-child(3),.studio-table i:nth-child(4) {
-  top:6%; height:77%; width:2.4%; filter:brightness(1.45);
+  top:12%; height:71%; width:2.4%; filter:brightness(1.45);
 }
 .studio-table i:nth-child(3) { left:8.8%; }
 .studio-table i:nth-child(4) { right:8.8%; }
@@ -348,11 +348,11 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-chair::before {
   content:"";
   position:absolute;
-  inset:81% 0 -3%;
+  inset:76.5% 0 1.5%;
   background:
     radial-gradient(ellipse 7% 9% at 50% 85%,#1b0c05a1,transparent),
-    radial-gradient(ellipse 7% 10% at 18% 63%,#1b0c0599,transparent),
-    radial-gradient(ellipse 7% 10% at 82% 63%,#1b0c0599,transparent),
+    radial-gradient(ellipse 7% 10% at 14% 63%,#1b0c0599,transparent),
+    radial-gradient(ellipse 7% 10% at 86% 63%,#1b0c0599,transparent),
     radial-gradient(ellipse 48% 42% at 51% 52%,#1c0c068a,transparent);
 }
 .office-chair span {
@@ -523,5 +523,5 @@ html:has(.atelier-page.aichu-night), .atelier-page.aichu-night, .atelier-page.ai
   background:transparent;
 }
 .office-lamp span { position:absolute; inset:0; z-index:1; }
-.office-rug svg image:not(.office-rug-dust image) { filter:grayscale(1) contrast(.095) brightness(1.77); }
+.office-rug svg image:not(.office-rug-dust image) { filter:grayscale(1) contrast(.015) brightness(1.73); }
 .rug-plane { opacity:.89; }
