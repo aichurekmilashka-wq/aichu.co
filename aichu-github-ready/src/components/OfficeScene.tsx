@@ -64,6 +64,12 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
     onDoubleClick={()=>setLeft(undefined)} />
 }
 
+function OfficeItem({ name, label }: { name: "lamp" | "laptop" | "chest"; label:string }) {
+  const [active, setActive] = useState(false)
+  return <button type="button" className={`office-item office-${name}`}
+    aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)} />
+}
+
 export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
   const basket = useRef<WastebasketHandle>(null)
   const rugDropZone = useRef<HTMLButtonElement>(null)
@@ -122,9 +128,12 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
+      <OfficeItem name="chest" label={text("Верхний ящик комода","Top drawer","Үстүңкү суурма")} />
       <div className="office-desk">
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
+        <OfficeItem name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
+        <OfficeItem name="laptop" label={text("Экран ноутбука","Laptop screen","Ноутбуктун экраны")} />
       </div>
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
         initialLeft={slippers.left} onDeposit={depositSlipper}
