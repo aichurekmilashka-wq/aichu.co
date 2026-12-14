@@ -140,11 +140,12 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   content:"";
   position:absolute;
   background:
-    radial-gradient(ellipse 3% 1.65% at 4% 96%,#210f08bb,transparent),
-    radial-gradient(ellipse 3% 1.65% at 96% 96%,#210f08bb,transparent),
+    radial-gradient(ellipse 3.8% 2.2% at 4% 96%,#210f08bb,transparent),
+    radial-gradient(ellipse 3.8% 2.2% at 96% 96%,#210f08bb,transparent),
     radial-gradient(ellipse 2.5% 1.45% at 10% 80%,#210f0899,transparent),
     radial-gradient(ellipse 2.5% 1.45% at 90% 80%,#210f0899,transparent),
-    radial-gradient(ellipse 51% 12% at 52% 84%,#25150b68,transparent);
+    radial-gradient(ellipse 50% 14% at 52% 85%,#1d0d06a1,transparent),
+    radial-gradient(ellipse 42% 10% at 51% 79%,#25130755,transparent);
   inset:0 0 -4%;
   background-repeat:no-repeat;
 }

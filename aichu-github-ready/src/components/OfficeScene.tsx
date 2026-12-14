@@ -129,7 +129,7 @@ function OfficeChair({label}:{label:string}) {
   const moved = useRef(false)
   const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
   // Include the extended footrest when the seat faces either end of the desk.
-  const limit = view===2 || view===6 ? 50 : 44
+  const limit = view===2 || view===6 ? 64 : 56
   const shown = view>0 && view<4 ? Math.min(position,100-limit) :
     view>4 ? Math.max(position,limit) : position
   return <div className="chair-track">
