@@ -122,7 +122,19 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
   </>
 }
 
-function OfficeItem({ name, label }: { name: "lamp" | "laptop" | "chest"; label:string }) {
+function OfficeChest({labels}:{labels:string[]}) {
+  const [open,setOpen] = useState<number | null>(null)
+  return <div className="office-chest">
+    {labels.map((label,index)=>
+      <div key={index} className="office-drawer">
+        <button type="button" aria-label={label} aria-expanded={open===index}
+          onClick={()=>setOpen(current=>current===index ? null : index)} />
+      </div>
+    )}
+  </div>
+}
+
+function OfficeItem({ name, label }: { name: "lamp" | "laptop"; label:string }) {
   const [active, setActive] = useState(name === 'laptop')
   return <button type="button" className={`office-item office-${name}`}
     aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)} />
@@ -188,7 +200,11 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       <div className="office-chair" aria-hidden="true" />
-      <OfficeItem name="chest" label={text("Верхний ящик комода","Top drawer","Үстүңкү суурма")} />
+      <OfficeChest labels={[
+        text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
+        text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
+        text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
+      ]} />
       <div className="office-desk">
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
