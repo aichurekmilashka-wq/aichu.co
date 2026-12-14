@@ -4,11 +4,18 @@ import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaCo
 import LiquidNavbar from "@/components/ui/liquid-glass-navbar"
 import SocialTooltip from "@/components/ui/social-media"
 import { ApplicationRequestError, createApplicationEmail, normalizeApplicationPhone, sendApplicationRequest } from "./lib/application"
-import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Globe2 } from "lucide-react"
+import { Mail, Phone, MessageCircle, Send, Instagram, AtSign, Globe2, Moon, Sun } from "lucide-react"
 
 const translations: Record<string, [string, string]> = {"Портфолио":["Portfolio","Портфолио"]}
 
 export default function App() {
+  const [night,setNight] = useState(()=> {
+    try { return localStorage.getItem("office-night")==="1" } catch { return false }
+  })
+  function toggleNight() {
+    setNight(!night)
+    try { localStorage.setItem("office-night",night ? "0" : "1") } catch { /* private browsing */ }
+  }
   // The URL is the source of truth: every language has a permanent, shareable page.
   const language = (window.location.pathname.match(/\/(ru|en|ky)\/?$/)?.[1] || "ru") as "ru" | "en" | "ky"
   const changeLanguage = (next: "ru" | "en" | "ky") => {
@@ -205,7 +212,7 @@ export default function App() {
   }, [])
   const rezText = (ru: string, en: string, ky: string) => language === "ru" ? ru : language === "en" ? en : ky
   return (
-    <main id="top" className="atelier-page min-h-screen aichu-light">
+    <main id="top" className={`atelier-page min-h-screen ${night ? "aichu-night" : "aichu-light"}`}>
       <style>{`
         .aichu-light { color:#07142D !important; }
         .aichu-light .bg-\\[\\#07142D\\] { background-color:#FFFFFF !important; }
@@ -228,7 +235,7 @@ export default function App() {
           <LiquidNavbar
             ariaLabel={rezText("Основная навигация", "Main navigation", "Негизги багыттоо")}
             compact={true}
-            tone="light"
+            tone={night ? "dark" : "light"}
             sound={false}
             items={[]}
             endContent={
@@ -305,12 +312,16 @@ export default function App() {
                     ))}
                   </div>
                 </details>
+                <button type="button" className="nimbus-action" onClick={toggleNight}
+                  aria-label={rezText("Тёмный режим","Dark mode","Караңгы режим")} aria-pressed={night}>
+                  {night ? <Sun size={19} strokeWidth={1.8} /> : <Moon size={19} strokeWidth={1.8} />}
+                </button>
               </>
             }
           />
         </div>
       </header>
-      <OfficeScene text={rezText} />
+      <OfficeScene text={rezText} night={night} />
       <dialog ref={applicationDialogRef} aria-labelledby="application-heading" onClick={(event) => { if (event.target === applicationDialogRef.current) applicationDialogRef.current?.close() }} className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#FDC21E]/30 bg-[#07142D] p-0 text-[#F4EAF0] shadow-2xl backdrop:bg-[#07142D]/75">
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => applicationDialogRef.current?.close()} aria-label={rezText("Закрыть", "Close", "Жабуу")} className="absolute right-5 top-4 rounded-lg px-2 py-1 text-2xl text-[#F4EAF0]/70 hover:text-[#FDC21E]">×</button>

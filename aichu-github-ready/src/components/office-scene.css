@@ -277,16 +277,51 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-item:focus-visible { outline:2px solid #875e32; }
 .office-lamp { --column:0%; left:6%; width:20%; bottom:89%; }
 
-.office-chair {
+.chair-track {
   position:absolute;
-  left:40.5%;
+  left:26%;
+  width:45%;
   bottom:23%;
-  width:16%;
-  aspect-ratio:3/4;
-  background:url("../assets/atelier/study.webp") left top / 200% 100% no-repeat;
-  filter:drop-shadow(2px 3px 2px #2c160e42);
   pointer-events:none;
 }
+.office-chair {
+  position:relative;
+  display:block;
+  width:35.5556%;
+  aspect-ratio:3/4;
+  border:0;
+  padding:0;
+  background:transparent;
+  touch-action:none;
+  pointer-events:auto;
+  cursor:grab;
+  filter:drop-shadow(2px 3px 2px #2c160e42);
+}
+.office-chair:active { cursor:grabbing; }
+.office-chair::before {
+  content:"";
+  position:absolute;
+  inset:86% 0 -3%;
+  background:radial-gradient(ellipse,#1c0c06a8,transparent 70%);
+}
+.office-chair span {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:url("../assets/atelier/study.webp") left top / 200% 100% no-repeat;
+}
+.office-chair span:not([data-view="0"]) {
+  inset:-2% -19% -2%;
+  background-image:url("../assets/atelier/swivel.webp");
+  background-size:200% 200%;
+  transform:scaleX(var(--flip,1)) translateX(var(--pivot));
+}
+.office-chair .reverse { --flip:-1; }
+.office-chair [data-view="1"] { --pivot:6%; background-position:0 0; }
+.office-chair [data-view="2"] { --pivot:8%; background-position:100% 0; }
+.office-chair [data-view="3"] { --pivot:5%; background-position:0 100%; }
+.office-chair [data-view="4"] { --pivot:1%; background-position:100% 100%; }
+
 .office-scene::before {
   content:"";
   position:absolute;
@@ -295,14 +330,14 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   background:
     radial-gradient(ellipse 12% 19% at 55% 56%,#4c2b1c33,transparent),
     radial-gradient(ellipse 33% 7% at 51% 65%,#4c2b1c36,transparent),
-    radial-gradient(ellipse 13% 17% at 18% 63%,#4c2b1c32,transparent);
+    radial-gradient(ellipse 13% 17% at 33% 60%,#4c2b1c32,transparent);
 }
 .office-scene:has(.office-lamp[aria-pressed="true"])::before {
   background-image:
     radial-gradient(ellipse 15% 21% at 33% 52%,#ffdfa275,transparent),
     radial-gradient(ellipse 12% 19% at 56% 56%,#4c2b1c42,transparent),
     radial-gradient(ellipse 33% 7% at 51% 65%,#4c2b1c36,transparent),
-    radial-gradient(ellipse 13% 17% at 18% 63%,#4c2b1c32,transparent);
+    radial-gradient(ellipse 13% 17% at 33% 60%,#4c2b1c32,transparent);
 }
 .office-scene .office-laptop {
   left:36%;
@@ -327,7 +362,8 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-scene .office-laptop[aria-pressed="true"]::after { transform:rotateX(0deg); opacity:1; transition-delay:0s; }
 
 @media (max-width:640px) {
-  .office-chair { left:36%; width:25%; bottom:24%; }
+  .chair-track { left:18.5%; width:60%; bottom:24%; }
+  .office-chair { width:41.6667%; }
   .office-scene .office-laptop { perspective:46vw; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -337,9 +373,10 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-chest {
   --wood:url("../assets/atelier/drawers.webp");
   position:absolute;
-  left:9%;
-  width:18%;
-  bottom:21%;
+  left:24.2%;
+  width:17%;
+  bottom:26%;
+  transform:scaleX(.7);
   aspect-ratio:1;
   background:var(--wood) center / contain no-repeat;
   pointer-events:none;
@@ -385,8 +422,42 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-drawer:has([aria-expanded="true"])::before { opacity:1; }
 .office-drawer button[aria-expanded="true"] { transform:translate(10%,5%); }
 @media (max-width:640px) {
-  .office-chest { left:0; width:21%; bottom:22%; }
+  .office-chest { left:15%; width:24%; bottom:26%; }
 }
 @media (prefers-reduced-motion:reduce) {
   .office-drawer button { transition:none; }
+}
+
+html:has(.atelier-page.aichu-night), .atelier-page.aichu-night, .atelier-page.aichu-night > header {
+  background:#0b1222;
+  color:#e4e9f4;
+}
+.atelier-page.aichu-night > footer, .atelier-page.aichu-night > header .nimbus-action { color:#e4e9f4; }
+.aichu-night .office-scene {
+  --bulb:33.2% 44%;
+  --pool:33.2% 52.3%;
+  background:linear-gradient(#647391,#47516b 66%,#262e44 69%,#525c72 70%,#303a53);
+}
+.aichu-night .office-scene::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:9;
+  pointer-events:none;
+  background:#030b20ba;
+}
+.aichu-night .office-scene:has(.office-lamp[aria-pressed="true"])::after {
+  background:
+    radial-gradient(ellipse 10% 3.2% at var(--pool),#ffcb7559,transparent),
+    radial-gradient(ellipse 5% 7% at var(--bulb),#ffc06c52,transparent),
+    radial-gradient(ellipse 35% 49% at var(--bulb),transparent 9%,#371b131c 23%,#09122b85 64%,#030b20bb);
+}
+.aichu-night .office-scene:has(.office-lamp[aria-pressed="true"])::before {
+  background:
+    radial-gradient(ellipse 18% 23% at var(--bulb),#ffd187ca,#eda56a54 55%,transparent),
+    radial-gradient(ellipse 30% 10% at 53% 64%,#180e0c99,transparent);
+}
+.aichu-night .office-lamp[aria-pressed="true"]::after { filter:brightness(1.13) drop-shadow(0 1px 5px #ffba6550); }
+@media (max-width:640px) {
+  .aichu-night .office-scene { --bulb:28.1% 56%; --pool:28.1% 62%; }
 }

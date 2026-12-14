@@ -122,6 +122,43 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
   </>
 }
 
+function OfficeChair({label}:{label:string}) {
+  const [position,setPosition] = useState(50)
+  const [view,setView] = useState(0)
+  const drag = useRef<{id:number; x:number; start:number; distance:number} | null>(null)
+  const moved = useRef(false)
+  const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
+  return <div className="chair-track">
+    <button type="button" className="office-chair" title={label} aria-label={label}
+      style={{left:position+"%",transform:`translateX(-${position}%)`}}
+      onPointerDown={event=>{
+        if(event.button!==0 || drag.current) return
+        const button=event.currentTarget
+        moved.current=false
+        drag.current={id:event.pointerId,x:event.clientX,start:position,distance:button.parentElement!.clientWidth-button.offsetWidth}
+        button.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={event=>{
+        const d=drag.current
+        if(!d || d.id!==event.pointerId) return
+        const dx=event.clientX-d.x
+        if(!moved.current && Math.abs(dx)<4) return
+        moved.current=true
+        move(d.start+100*dx/d.distance)
+      }}
+      onLostPointerCapture={event=>{if(drag.current?.id===event.pointerId) drag.current=null}}
+      onClick={event=>{if(!moved.current || event.detail===0) setView(v=>(v+1)%8)}}
+      onKeyDown={event=>{
+        if(event.key==="ArrowLeft" || event.key==="ArrowRight"){
+          event.preventDefault()
+          move(position+(event.key==="ArrowLeft" ? -5 : 5))
+        }
+      }}>
+      <span data-view={Math.min(view,8-view)} className={view>4 ? "reverse" : undefined} />
+    </button>
+  </div>
+}
+
 function OfficeChest({labels}:{labels:string[]}) {
   const [open,setOpen] = useState<number | null>(null)
   return <div className="office-chest">
@@ -134,13 +171,13 @@ function OfficeChest({labels}:{labels:string[]}) {
   </div>
 }
 
-function OfficeItem({ name, label }: { name: "lamp" | "laptop"; label:string }) {
-  const [active, setActive] = useState(name === 'laptop')
+function OfficeItem({ name, label, lit=false }: { lit?:boolean; name: "lamp" | "laptop"; label:string }) {
+  const [active, setActive] = useState(name === 'laptop' || lit)
   return <button type="button" className={`office-item office-${name}`}
     aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)} />
 }
 
-export function OfficeScene({ text }: { text: (ru: string, en: string, ky: string) => string }) {
+export function OfficeScene({ text, night }: { night:boolean; text: (ru: string, en: string, ky: string) => string }) {
   const basket = useRef<WastebasketHandle>(null)
   const rugDropZone = useRef<HTMLButtonElement>(null)
   const [collectedDust,setCollectedDust] = useState<ReadonlySet<number>>(new Set())
@@ -199,16 +236,16 @@ export function OfficeScene({ text }: { text: (ru: string, en: string, ky: strin
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
-      <div className="office-chair" aria-hidden="true" />
       <OfficeChest labels={[
         text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
         text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
         text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
       ]} />
+      <OfficeChair label={text("Кресло. Нажмите для поворота, перетащите вдоль стола","Chair. Click to swivel, drag along the desk","Кресло. Буруу үчүн басыңыз, жылдыруу үчүн сүйрөңүз")} />
       <div className="office-desk">
         <img src={desk} width={1600} height={612} draggable={false}
           alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
-        <OfficeItem name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
+        <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
         <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />
       </div>
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}
