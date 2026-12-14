@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import "./office-scene.css"
 import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
-import wallGallery from "@/assets/atelier/office-wall-gallery.webp"
-import desk from "@/assets/atelier/office-desk.webp"
 import leftSlipper from "@/assets/atelier/office-slipper-left.webp"
 import rightSlipper from "@/assets/atelier/office-slipper-right.webp"
 import OfficeRug from "./OfficeRug"
@@ -150,15 +148,12 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
 }
 
 function OfficeChair({label}:{label:string}) {
-  const [position,setPosition] = useState(15)
+  const [position,setPosition] = useState(27)
   const [view,setView] = useState(0)
   const drag = useRef<{id:number; x:number; start:number; distance:number} | null>(null)
   const moved = useRef(false)
   const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
-  // Include the extended footrest when the seat faces either end of the desk.
-  const limit = view===2 || view===6 ? 64 : 56
-  const shown = view>0 && view<4 ? Math.min(position,100-limit) :
-    view>4 ? Math.max(position,limit) : position
+  const shown = position
   return <div className="chair-track">
     <button type="button" className="office-chair" title={label} aria-label={label}
       style={{left:shown+"%",transform:`translateX(-${shown}%)`}}
@@ -249,8 +244,6 @@ export function OfficeScene({ text, night }: { night:boolean; text: (ru: string,
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
       <div className="office-wall-gallery">
-        <img src={wallGallery} width={1000} height={968} draggable={false}
-          alt={text("Галерея из двенадцати винтажных рам", "Gallery of twelve vintage frames", "Он эки эски алкактан турган галерея")} />
         <a className="office-gallery-link office-gallery-masaka"
           href="https://aichurekmilashka-wq.github.io/masaka/" target="_blank" rel="noopener noreferrer"
           aria-label={text("Открыть проект Masaka", "Open the Masaka project", "Masaka долбоорун ачуу")}>
@@ -272,15 +265,23 @@ export function OfficeScene({ text, night }: { night:boolean; text: (ru: string,
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
+      <span className="studio-books" aria-hidden="true" />
       <div className="office-desk">
+        <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true">
+          <path d="M898 26 Q973 16 968 112 C969 190 931 322 971 368 C992 393 1020 358 1073 376 S1140 392 1177 386"
+            fill="none" stroke="#262727" strokeWidth="2.8" strokeLinecap="round" />
+        </svg>
         <OfficeChest handle={text("Выдвинуть тумбу","Pull pedestal forward","Комодду жылдыруу")} labels={[
           text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
           text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
           text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
         ]} />
         <OfficeChair label={text("Кресло. Нажмите для поворота, перетащите вдоль стола","Chair. Click to swivel, drag along the desk","Кресло. Буруу үчүн басыңыз, жылдыруу үчүн сүйрөңүз")} />
-        <img src={desk} width={1600} height={612} draggable={false}
-          alt={text("Ореховый стол на точёных ножках", "Walnut desk with turned legs", "Оюлган буттуу жаңгак үстөл")} />
+        <div className="studio-table" role="img" aria-label={text("Белый письменный стол","White desk","Ак жазуу үстөлү")}>
+          <i /><i /><i /><i />
+        </div>
+        <span className="studio-printer" aria-hidden="true" />
+        <span className="studio-phone" aria-hidden="true" />
         <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
         <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />
       </div>
