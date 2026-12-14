@@ -246,15 +246,18 @@ function OfficeChest({labels,handle}:{labels:string[];handle:string}) {
   </div>
 }
 
-function OfficeItem({ name, label, lit=false }: { lit?:boolean; name: "lamp" | "laptop"; label:string }) {
+function OfficeItem({ name, label, lit=false, powered=true }: { powered?:boolean; lit?:boolean; name: "lamp" | "laptop"; label:string }) {
   const [active, setActive] = useState(name === 'laptop' || lit)
   return <button type="button" className={`office-item office-${name}`}
-    aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)}>
+    aria-label={label} disabled={!powered} aria-pressed={powered && active} onClick={()=>setActive(value=>!value)}>
     {name==="lamp" && <span aria-hidden="true" />}
   </button>
 }
 
 export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; night:boolean; text: (ru: string, en: string, ky: string) => string }) {
+  const [power,setPower]=useState(true)
+  const [phonePlug,setPhonePlug]=useState(true)
+  const [lampPlug,setLampPlug]=useState(true)
   const [lid,setLid]=useState(false)
   const [tray,setTray]=useState(false)
   const basket = useRef<WastebasketHandle>(null)
@@ -326,29 +329,47 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       <div className="office-desk">
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true">
           <g fill="none" strokeLinecap="round">
-            <path d="M469 0 C472 86 706 25 899 55 S957 337 1036 351 Q1052 352 1052 366"
+            <path d={phonePlug ? "M469 0 C472 86 706 25 899 55 S957 337 1036 351 Q1052 352 1052 366"
+              : "M469 0 C472 86 706 25 899 55 S948 317 1016 383 Q1020 403 1039 405"}
               stroke="#323335" strokeWidth="2.4" />
-            <path d="M1145 380 C1220 389 1246 335 1338 355 S1500 388 1700 330"
+            <path d="M1175 385 C1220 389 1246 335 1338 355 S1500 388 1700 330"
               stroke="#777" strokeWidth="5" opacity=".22" transform="translate(0 3)" />
-            <path d="M1145 380 C1220 389 1246 335 1338 355 S1500 388 1700 330"
+            <path d="M1175 385 C1220 389 1246 335 1338 355 S1500 388 1700 330"
               stroke="#48494b" strokeWidth="4" />
           </g>
           <g transform="translate(1032 359) rotate(6)">
-            <ellipse cx="57" cy="21" rx="66" ry="11" fill="#26272a" opacity=".2" style={{filter:"blur(4px)"}} />
-            <rect x="106" y="6" width="17" height="9" rx="3" fill="#858582" />
-            <rect width="114" height="24" rx="6" fill="#949491" stroke="#797977" />
-            <rect width="114" height="16" rx="6" fill="#fafaf8" stroke="#babab7" />
+            <ellipse cx="72" cy="21" rx="83" ry="11" fill="#26272a" opacity=".2" style={{filter:"blur(4px)"}} />
+            <rect x="138" y="6" width="17" height="9" rx="3" fill="#858582" />
+            <rect width="146" height="24" rx="6" fill="#949491" stroke="#797977" />
+            <rect width="146" height="16" rx="6" fill="#fafaf8" stroke="#babab7" />
             {[19,55,91].map(x=><g key={x} transform={`translate(${x} 8)`}>
               <ellipse rx="13" ry="5.6" fill="#b9b9b7" />
               <ellipse cy="1" rx="12" ry="4.6" fill="#dededb" />
               <path d="M-5 0h.5 M5 0h.5" stroke="#424345" strokeWidth="3" strokeLinecap="round" />
             </g>)}
-            <rect x="5" y="-10" width="28" height="21" rx="4" fill="#242527" />
-            <rect x="5" y="-11" width="28" height="9" rx="4" fill="#494a4d" />
-            <rect x="45" y="-3" width="20" height="14" rx="5" fill="#242527" />
-            <ellipse cx="55" cy="-3" rx="10" ry="4" fill="#48494c" />
+            <rect x="113" y="1" width="27" height="14" rx="3" fill="#343437"/>
+            <rect x="115" y="3" width="23" height="10" rx="2" fill={power?"#e33929":"#702924"}/>
+            <path d={power?"M120 5v6":"M133 5a3 3 0 1 0 .1 0"} stroke="#fff" fill="none" strokeWidth="1.5"/>
+            <g transform={phonePlug?undefined:"translate(1 45) rotate(-82 19 0)"}>
+              {!phonePlug&&<path d="M13 8v11 M25 8v11" stroke="#797878" strokeWidth="3" />}
+              <rect x="5" y="-10" width="28" height="21" rx="4" fill="#242527" />
+              <rect x="5" y="-11" width="28" height="9" rx="4" fill="#494a4d" />
+            </g>
+            <g transform={lampPlug?undefined:"translate(7 42) rotate(91 55 0)"}>
+              {!lampPlug&&<path d="M50 8v10 M60 8v10" stroke="#797878" strokeWidth="3" />}
+              <rect x="45" y="-3" width="20" height="14" rx="5" fill="#242527" />
+              <ellipse cx="55" cy="-3" rx="10" ry="4" fill="#48494c" />
+            </g>
           </g>
         </svg>
+        <div className="strip-controls">
+          <button type="button" aria-pressed={phonePlug} onClick={()=>setPhonePlug(v=>!v)}
+            aria-label={text("Вилка телефона","Phone plug","Телефондун сайгычы")} />
+          <button type="button" aria-pressed={lampPlug} onClick={()=>setLampPlug(v=>!v)}
+            aria-label={text("Вилка лампы","Lamp plug","Чырактын сайгычы")} />
+          <button type="button" aria-pressed={power} onClick={()=>setPower(v=>!v)}
+            aria-label={text("Питание тройника","Power strip switch","Узарткычтын өчүргүчү")} />
+        </div>
         <OfficeChest handle={text("Выдвинуть тумбу","Pull pedestal forward","Комодду жылдыруу")} labels={[
           text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
           text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
@@ -360,12 +381,13 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
         </div>
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true" fill="none" strokeLinecap="round">
           <path d="M394 10 C412 6 418 16 437 14 S470 8 469 0" stroke="#323335" strokeWidth="2.4" />
-          <path d="M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1006 317 1065 333 Q1088 338 1087 362"
+          <path d={lampPlug ? "M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1006 317 1065 333 Q1088 338 1087 362"
+            : "M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1054 314 1120 335 Q1184 386 1094 407"}
             stroke="#232427" strokeWidth="3.3" />
         </svg>
-        <button type="button" className="studio-phone" onClick={onPhone}
+        <button type="button" className="studio-phone" disabled={!power || !phonePlug} onClick={onPhone}
           aria-label={text("Телефон — способы связи", "Phone — contact options", "Телефон — байланыш жолдору")} />
-        <OfficeItem key={String(night)} lit={night} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
+        <OfficeItem key={String(night)} lit={night} powered={power && lampPlug} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
         <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />
       </div>
       {slippers.left!=="inside" && <OfficeSlipper side="left" src={leftSlipper}

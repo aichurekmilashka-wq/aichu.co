@@ -174,6 +174,30 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   overflow:visible;
 }
 .studio-wire { opacity:.84; }
+.strip-controls {
+  position:absolute;
+  left:102%;
+  top:81%;
+  width:17%;
+  height:12%;
+  display:grid;
+  grid-template-columns:28% 27% 45%;
+  z-index:1;
+}
+.strip-controls button {
+  position:relative;
+  border:0;
+  background:transparent;
+  padding:0;
+  pointer-events:auto;
+  cursor:pointer;
+}
+.strip-controls button:not(:last-child)[aria-pressed="false"] { height:168%; }
+.strip-controls button:focus-visible { outline:2px solid #808284; }
+.office-scene .studio-phone:disabled,.office-scene .office-lamp:disabled { cursor:not-allowed; }
+@media (pointer:coarse) {
+  .strip-controls { top:76%; height:19%; }
+}
 .studio-table i {
   position:absolute;
   top:12%;
@@ -331,7 +355,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   background:var(--studio) 100% 100% / 300% 200% no-repeat;
   filter:brightness(1.13) contrast(.9) drop-shadow(1px 1px 1px #23242a40);
 }
-.studio-phone:hover::after { filter:brightness(1.32) contrast(.9) drop-shadow(1px 1px 1px #23242a40); }
+.studio-phone:enabled:hover::after { filter:brightness(1.32) contrast(.9) drop-shadow(1px 1px 1px #23242a40); }
 .studio-phone:focus-visible { outline:2px solid currentColor; }
 .studio-books { width:8.7%; left:19.8%; bottom:21%; background-position:100% 0; }
 @media (max-width:640px) {

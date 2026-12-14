@@ -1,12 +1,12 @@
 .note-pad {
   position:absolute; z-index:2; left:32%; top:46%; width:4.7%; height:5.2%;
   border:0; background:none; padding:0; cursor:pointer;
-  filter:drop-shadow(1px 2px 2px #30240e55);
 }
-.note-pad::before,.note-pad::after { content:""; position:absolute; inset:39% 0 5%; transform:rotate(-4deg) skewX(-26deg); }
-.note-pad::before { background:repeating-linear-gradient(#d5b950 0 1px,#efdc78 1px 2px); }
-.note-pad::after { bottom:25%; top:38%; background:linear-gradient(#fff5a2,#ffeb79); transition:translate .18s; }
-.note-pad:hover::after { translate:0 -3px; }
+.note-pad svg { position:absolute; left:0; bottom:0; width:100%; overflow:visible; }
+.note-pad .top-sheet { transform-origin:50% 12%; transition:transform .2s ease; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .note-pad:hover .top-sheet { transform:skewX(-2deg) scaleY(.86); }
+}
 .wall-notes { position:absolute; top:10%; left:4%; width:25%; display:grid; grid-template-columns:repeat(3,1fr); gap:1vw; }
 .wall-notes button,.note-sheet {
   background:linear-gradient(#f6e67e,#fff294 20%,#fff5a8);

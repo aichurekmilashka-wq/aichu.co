@@ -51,7 +51,33 @@ export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string
   }
   if(!notes)return null
   return <>
-    <button className="note-pad" type="button" aria-label={label} title={label} onClick={()=>open(null)} />
+    <button className="note-pad" type="button" aria-label={label} title={label} onClick={()=>open(null)}>
+      <svg viewBox="0 0 160 52" aria-hidden="true">
+        <defs>
+          <linearGradient id="pad-paper" x2=".24" y2="1">
+            <stop stopColor="#f3df82"/><stop offset=".25" stopColor="#fff5a8"/><stop offset="1" stopColor="#fff08c"/>
+          </linearGradient>
+          <linearGradient id="pad-edge">
+            <stop stopColor="#e0c765"/><stop offset=".48" stopColor="#f1db7b"/><stop offset="1" stopColor="#dcc15c"/>
+          </linearGradient>
+          <radialGradient id="pad-shadow">
+            <stop stopColor="#342915" stopOpacity=".48"/><stop offset="1" stopColor="#342915" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="76" cy="39" rx="98" ry="17" fill="url(#pad-shadow)" transform="rotate(-2 76 39)"/>
+        <path d="M5 32L133 28L155 9V24L133 44L5 48Z" fill="#ab8d48"/>
+        <path d="M5 31L133 27V43L5 47Z" fill="url(#pad-edge)"/>
+        {[0,2,3,6,8,11,12,14].map(y=><path key={y} d="M5 32L133 28L155 9" transform={`translate(0 ${y})`}
+          fill="none" stroke={y%3?"#8e7536":"#fff7c0"} strokeWidth=".7" opacity=".55"/>)}
+        <path d="M5 31L30 12L155 8L133 27Z" fill="#fff3a2"/>
+        <path d="M4 28L31 10L156 6L133 25Z" fill="#e1c560"/>
+        <g className="top-sheet">
+          <path d="M3 27L30 9L155 5Q147 16 132 24Z" fill="url(#pad-paper)"/>
+          <path d="M3 27L132 24Q146 17 155 5" fill="none" stroke="#fff9cd" strokeWidth="1.5"/>
+          <path d="M118 24Q130 23 139 19L132 24Z" fill="#fffac4"/>
+        </g>
+      </svg>
+    </button>
     <div className="wall-notes">
       {notes.map(note=><button type="button" key={note.id} dir="auto" onClick={()=>open(note)}>{note.message}</button>)}
     </div>
