@@ -256,6 +256,7 @@ function OfficeItem({ name, label, lit=false, powered=true }: { powered?:boolean
 
 export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; night:boolean; text: (ru: string, en: string, ky: string) => string }) {
   const [power,setPower]=useState(true)
+  const [printerPlug,setPrinterPlug]=useState(true)
   const [phonePlug,setPhonePlug]=useState(true)
   const [lampPlug,setLampPlug]=useState(true)
   const [lid,setLid]=useState(false)
@@ -318,7 +319,15 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
       <StudioClock />
       <WallNotes text={text} />
-      <div className="studio-printer" data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
+      <div className="printer-cord" aria-hidden="true">
+        <svg className="studio-wire" viewBox="0 0 1000 420" fill="none" stroke="#323335" strokeWidth="3.5">
+          <path className="cord-wide" d={printerPlug ? "M1200 286 C1148 293 1194 339 1150 346 Q1122 349 1122 366"
+            : "M1200 286 C1148 293 1198 343 1180 384 Q1175 405 1143 409"} />
+          <path className="cord-small" d={printerPlug ? "M1000 268 C1045 354 1120 316 1122 366"
+            : "M1000 268 C1060 338 1208 317 1180 384 Q1175 405 1143 409"} />
+        </svg>
+      </div>
+      <div className="studio-printer" data-powered={power && printerPlug} data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
         <img src={copier} draggable={false} alt={text("Напольный принтер","Floor-standing printer","Жерге коюлуучу принтер")} />
         <button type="button" className="copier-lid" aria-expanded={lid} onClick={()=>setLid(!lid)}
           aria-label={text("Крышка сканера","Scanner lid","Сканердин капкагы")}><span /></button>
@@ -347,6 +356,11 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
               <ellipse cy="1" rx="12" ry="4.6" fill="#dededb" />
               <path d="M-5 0h.5 M5 0h.5" stroke="#424345" strokeWidth="3" strokeLinecap="round" />
             </g>)}
+            <g transform={printerPlug?undefined:"translate(10 40) rotate(90 91 0)"}>
+              {!printerPlug&&<path d="M86 8v10 M96 8v10" stroke="#797878" strokeWidth="3" />}
+              <rect x="81" y="-4" width="20" height="16" rx="4" fill="#262729" />
+              <ellipse cx="91" cy="-4" rx="10" ry="4" fill="#47484b" />
+            </g>
             <rect x="113" y="1" width="27" height="14" rx="3" fill="#343437"/>
             <rect x="115" y="3" width="23" height="10" rx="2" fill={power?"#e33929":"#702924"}/>
             <path d={power?"M120 5v6":"M133 5a3 3 0 1 0 .1 0"} stroke="#fff" fill="none" strokeWidth="1.5"/>
@@ -367,6 +381,8 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
             aria-label={text("Вилка телефона","Phone plug","Телефондун сайгычы")} />
           <button type="button" aria-pressed={lampPlug} onClick={()=>setLampPlug(v=>!v)}
             aria-label={text("Вилка лампы","Lamp plug","Чырактын сайгычы")} />
+          <button type="button" aria-pressed={printerPlug} onClick={()=>setPrinterPlug(v=>!v)}
+            aria-label={text("Вилка принтера","Printer plug","Принтердин сайгычы")} />
           <button type="button" aria-pressed={power} onClick={()=>setPower(v=>!v)}
             aria-label={text("Питание тройника","Power strip switch","Узарткычтын өчүргүчү")} />
         </div>
