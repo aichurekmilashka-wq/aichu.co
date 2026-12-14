@@ -322,9 +322,9 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       <div className="printer-cord" aria-hidden="true">
         <svg className="studio-wire" viewBox="0 0 1000 420" fill="none" stroke="#323335" strokeWidth="3.5">
           <path className="cord-wide" d={printerPlug ? "M1200 286 C1148 293 1194 339 1150 346 Q1122 349 1122 366"
-            : "M1200 286 C1148 293 1198 343 1180 384 Q1175 405 1143 409"} />
+            : "M1200 286 C1148 293 1198 343 1180 384 Q1175 405 1130 409"} />
           <path className="cord-small" d={printerPlug ? "M1000 268 C1045 354 1120 316 1122 366"
-            : "M1000 268 C1060 338 1208 317 1180 384 Q1175 405 1143 409"} />
+            : "M1000 268 C1060 338 1208 317 1180 384 Q1175 405 1130 409"} />
         </svg>
       </div>
       <div className="studio-printer" data-powered={power && printerPlug} data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
