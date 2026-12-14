@@ -290,7 +290,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       <div className="office-desk">
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true">
           <g fill="none" strokeLinecap="round">
-            <path d="M325 0 C319 108 666 34 899 55 S957 337 1036 351 Q1052 352 1052 366"
+            <path d="M469 0 C472 86 706 25 899 55 S957 337 1036 351 Q1052 352 1052 366"
               stroke="#323335" strokeWidth="2.4" />
             <path d="M1145 380 C1220 389 1246 335 1338 355 S1500 388 1700 330"
               stroke="#777" strokeWidth="5" opacity=".22" transform="translate(0 3)" />
@@ -323,7 +323,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
           <i /><i /><i /><i />
         </div>
         <svg className="studio-wire" viewBox="0 0 1000 420" aria-hidden="true" fill="none" strokeLinecap="round">
-          <path d="M366 16 C350 9 325 14 325 0" stroke="#323335" strokeWidth="2.4" />
+          <path d="M394 10 C412 6 418 16 437 14 S470 8 469 0" stroke="#323335" strokeWidth="2.4" />
           <path d="M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1006 317 1065 333 Q1088 338 1087 362"
             stroke="#232427" strokeWidth="3.3" />
         </svg>
