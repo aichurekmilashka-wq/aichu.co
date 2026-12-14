@@ -362,7 +362,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
               <ellipse cx="91" cy="-4" rx="10" ry="4" fill="#47484b" />
             </g>
             <rect x="113" y="1" width="27" height="14" rx="3" fill="#343437"/>
-            <rect x="115" y="3" width="23" height="10" rx="2" fill={power?"#e33929":"#702924"}/>
+            <rect x="115" y="3" width="23" height="10" rx="2" fill={power?"#19bf58":"#e33929"}/>
             <path d={power?"M120 5v6":"M133 5a3 3 0 1 0 .1 0"} stroke="#fff" fill="none" strokeWidth="1.5"/>
             <g transform={phonePlug?undefined:"translate(1 45) rotate(-82 19 0)"}>
               {!phonePlug&&<path d="M13 8v11 M25 8v11" stroke="#797878" strokeWidth="3" />}
