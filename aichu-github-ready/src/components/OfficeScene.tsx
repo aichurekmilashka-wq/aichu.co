@@ -128,14 +128,18 @@ function OfficeChair({label}:{label:string}) {
   const drag = useRef<{id:number; x:number; start:number; distance:number} | null>(null)
   const moved = useRef(false)
   const move = (value:number)=>setPosition(Math.max(0,Math.min(100,value)))
+  // Include the extended footrest when the seat faces either end of the desk.
+  const limit = view===2 || view===6 ? 15 : 11
+  const shown = view>0 && view<4 ? Math.min(position,100-limit) :
+    view>4 ? Math.max(position,limit) : position
   return <div className="chair-track">
     <button type="button" className="office-chair" title={label} aria-label={label}
-      style={{left:position+"%",transform:`translateX(-${position}%)`}}
+      style={{left:shown+"%",transform:`translateX(-${shown}%)`}}
       onPointerDown={event=>{
         if(event.button!==0 || drag.current) return
         const button=event.currentTarget
         moved.current=false
-        drag.current={id:event.pointerId,x:event.clientX,start:position,distance:button.parentElement!.clientWidth-button.offsetWidth}
+        drag.current={id:event.pointerId,x:event.clientX,start:shown,distance:button.parentElement!.clientWidth-button.offsetWidth}
         button.setPointerCapture(event.pointerId)
       }}
       onPointerMove={event=>{
@@ -151,7 +155,7 @@ function OfficeChair({label}:{label:string}) {
       onKeyDown={event=>{
         if(event.key==="ArrowLeft" || event.key==="ArrowRight"){
           event.preventDefault()
-          move(position+(event.key==="ArrowLeft" ? -5 : 5))
+          move(shown+(event.key==="ArrowLeft" ? -5 : 5))
         }
       }}>
       <span data-view={Math.min(view,8-view)} className={view>4 ? "reverse" : undefined} />
@@ -159,9 +163,12 @@ function OfficeChair({label}:{label:string}) {
   </div>
 }
 
-function OfficeChest({labels}:{labels:string[]}) {
+function OfficeChest({labels,handle}:{labels:string[];handle:string}) {
+  const [out,setOut] = useState(false)
   const [open,setOpen] = useState<number | null>(null)
-  return <div className="office-chest">
+  return <div className="office-chest" data-out={out}>
+    <button type="button" className="chest-top" aria-label={handle} aria-pressed={out}
+      onClick={()=>{setOpen(null);setOut(value=>!value)}} />
     {labels.map((label,index)=>
       <div key={index} className="office-drawer">
         <button type="button" aria-label={label} aria-expanded={open===index}
@@ -174,7 +181,9 @@ function OfficeChest({labels}:{labels:string[]}) {
 function OfficeItem({ name, label, lit=false }: { lit?:boolean; name: "lamp" | "laptop"; label:string }) {
   const [active, setActive] = useState(name === 'laptop' || lit)
   return <button type="button" className={`office-item office-${name}`}
-    aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)} />
+    aria-label={label} aria-pressed={active} onClick={()=>setActive(value=>!value)}>
+    {name==="lamp" && <span aria-hidden="true" />}
+  </button>
 }
 
 export function OfficeScene({ text, night }: { night:boolean; text: (ru: string, en: string, ky: string) => string }) {
@@ -236,7 +245,7 @@ export function OfficeScene({ text, night }: { night:boolean; text: (ru: string,
       <OfficeRug text={text} dropZone={rugDropZone} hasPaper={paperHidden}
         collectedDust={collectedDust} onDepositDust={depositDust}
         onRetrieve={(x,y)=>basket.current?.retrievePaper(x,y)} />
-      <OfficeChest labels={[
+      <OfficeChest handle={text("Выдвинуть комод","Pull chest out","Комодду жылдыруу")} labels={[
         text("Верхний ящик комода","Top drawer","Үстүңкү суурма"),
         text("Средний ящик комода","Middle drawer","Ортоңку суурма"),
         text("Нижний ящик комода","Bottom drawer","Төмөнкү суурма")
