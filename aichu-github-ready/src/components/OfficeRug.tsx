@@ -98,7 +98,10 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
 
   function dustPoint(event:PointerEvent<SVGGElement>) {
     const rect=surface.current!.getBoundingClientRect()
-    return {x:(event.clientX-rect.left)*600/rect.width,y:(event.clientY-rect.top)*200/rect.height}
+    // Undo the perspective of the floor before testing the fold and dust positions.
+    const fromFront=(rect.bottom-event.clientY)/rect.height
+    const v=fromFront/(1.25-.25*fromFront)
+    return {x:300+(event.clientX-rect.left-rect.width/2)*600*(1+.25*v)/rect.width,y:200*(1-v)}
   }
 
   function endDust(event:PointerEvent<SVGGElement>,patch:number) {
@@ -180,7 +183,7 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
   ]
   const bindings={onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}
 
-  return <div ref={surface} className="office-rug">
+  return <div className="rug-plane"><div ref={surface} className="office-rug">
     <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label={text("Ковёр","Rug","Килем")}>
       <defs>
         <clipPath id={id}><polygon points={points(flat)}/></clipPath>
@@ -293,5 +296,5 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
         const rect=event.currentTarget.getBoundingClientRect()
         onRetrieve(rect.left+rect.width/2,rect.top+rect.height/2)
       }}><img src={paper} alt="" draggable={false}/></button>}
-  </div>
+  </div></div>
 }

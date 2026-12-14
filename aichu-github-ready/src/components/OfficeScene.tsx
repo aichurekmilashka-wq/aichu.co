@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import "./office-scene.css"
 import masaka from "@/assets/atelier/masaka-0.webp"
 import nurba from "@/assets/atelier/nurba-home.webp"
@@ -38,9 +38,9 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
   const [left,setLeft] = useState(initialLeft)
   const [height,setHeight] = useState(0)
   const [held,setHeld] = useState(false)
-  const shadow = useRef<HTMLSpanElement>(null)
+  const [depth,setDepth] = useState<number>()
   const frame = useRef(0)
-  const motion = useRef({pointer:-1,x:0,y:0,vx:0,vy:0,px:0,py:0,time:0,maxX:0,maxY:0,w:1,h:1})
+  const motion = useRef({pointer:-1,x:0,y:0,vx:0,vy:0,px:0,py:0,time:0,maxX:0,maxY:0,w:1,h:1,base:0,foot:0,size:0})
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[])
 
   function paint() {
@@ -56,8 +56,10 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
     cancelAnimationFrame(frame.current)
     const image = event.currentTarget
     const scene = image.parentElement!
-    const floor = shadow.current!.offsetTop + shadow.current!.offsetHeight
-    Object.assign(p,{pointer:event.pointerId,x:image.offsetLeft,y:Math.max(0,floor-image.offsetTop-image.offsetHeight),
+    const base = (depth ?? parseFloat(getComputedStyle(image).getPropertyValue("--floor")))*scene.clientHeight/100
+    const floor = scene.clientHeight-base
+    Object.assign(p,{pointer:event.pointerId,x:image.offsetLeft,y:height*scene.clientHeight/100,
+      base,foot:base+height*scene.clientHeight/100,size:image.offsetHeight,
       px:event.clientX,py:event.clientY,vx:0,vy:0,time:event.timeStamp,w:scene.clientWidth,h:scene.clientHeight,
       maxX:scene.clientWidth-image.offsetWidth,maxY:floor-image.offsetHeight})
     setHeld(true)
@@ -68,12 +70,14 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
     const p = motion.current
     if (p.pointer !== event.pointerId) return
     const x = Math.max(0,Math.min(p.maxX,p.x+event.clientX-p.px))
-    const y = Math.max(0,Math.min(p.maxY,p.y+p.py-event.clientY))
+    const foot = Math.max(.02*p.h,Math.min(p.h-p.size,p.foot+p.py-event.clientY))
+    const y = Math.max(0,foot-p.h*.29)
     const dt = Math.max(.004,(event.timeStamp-p.time)/1000)
     const blend = Math.min(1,dt/.035)
     p.vx += ((x-p.x)/dt-p.vx)*blend
-    p.vy += ((y-p.y)/dt-p.vy)*blend
-    Object.assign(p,{x,y,px:event.clientX,py:event.clientY,time:event.timeStamp})
+    p.vy += ((foot-p.foot)/dt-p.vy)*blend
+    Object.assign(p,{x,y,foot,px:event.clientX,py:event.clientY,time:event.timeStamp})
+    setDepth(Math.min(29,foot/p.h*100))
     paint()
   }
 
@@ -83,7 +87,25 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
     p.pointer = -1
     setHeld(false)
     if (event.type==="pointerup" && onDeposit(side,event.clientX,event.clientY)) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const scene=event.currentTarget.parentElement!
+    // Dragging over the floor places the slipper. Above the floor, drop it from
+    // the release height onto its previous depth, retaining the throw velocity.
+    const placed = p.foot <= p.h*.29
+    let base = placed ? p.foot : p.base
+    const bounds=scene.getBoundingClientRect()
+    const center=bounds.left+p.x+event.currentTarget.offsetWidth/2
+    for (const piece of Array.from(scene.querySelectorAll<HTMLElement>(".office-chair,.office-chest"))) {
+      const box=piece.getBoundingClientRect()
+      if(center>box.left && center<box.right) {
+        const clearance=piece.classList.contains("office-chair") ? box.height*.02 : box.height*.11
+        base=Math.min(base,Math.max(.02*p.h,bounds.bottom-box.bottom+clearance))
+      }
+    }
+    p.y=Math.max(0,p.foot-base)
+    p.maxY=p.h-base-p.size
+    setDepth(100*base/p.h)
+    paint()
+    if (placed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setHeight(0)
       return
     }
@@ -92,7 +114,7 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
     p.vx *= scale
     p.vy *= scale
     // Approximate scale from the 75 cm desk and its rendered height.
-    const desk = event.currentTarget.parentElement!.querySelector<HTMLElement>(".office-desk")
+    const desk = scene.querySelector<HTMLElement>(".office-desk")
     const gravity = 9.81*(desk?.offsetHeight || p.h*.3)/.75
     let last = performance.now()
     function tick(now:number) {
@@ -110,15 +132,20 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
   }
 
   const x = left===undefined ? undefined : left+"%"
+  const behind = !held && !height && (depth ?? 0)>18 ? " behind-desk" : ""
+  const placement:CSSProperties & {"--depth-scale":number; "--floor"?:string} = {
+    left:x, "--depth-scale":depth===undefined ? 1 : Math.min(1.08,(55.5-depth)/47.5),
+    "--floor":depth===undefined ? undefined : depth+"%"
+  }
   return <>
-    <span ref={shadow} aria-hidden="true" className={`slipper-shadow office-slippers--${side}`}
-      style={{left:x,opacity:1/(1+height*.18)}} />
-    <img className={`office-slippers office-slippers--${side}${held || height>0 ? " is-airborne" : ""}`}
+    <span aria-hidden="true" className={`slipper-shadow office-slippers--${side}${behind}`}
+      style={{...placement,opacity:1/(1+height*.18)}} />
+    <img className={`office-slippers office-slippers--${side}${held || height>0 ? " is-airborne" : behind}`}
       src={src} alt={alt} draggable={false}
-      style={{left:x,bottom:`calc(var(--floor) + ${height}%)`}}
+      style={{...placement,bottom:`calc(var(--floor) + ${height}%)`}}
       onPointerDown={grabSlipper} onPointerMove={moveSlipper}
       onPointerUp={releaseSlipper} onLostPointerCapture={releaseSlipper}
-      onDoubleClick={()=>{cancelAnimationFrame(frame.current);setLeft(undefined);setHeight(0)}} />
+      onDoubleClick={()=>{cancelAnimationFrame(frame.current);setLeft(undefined);setDepth(undefined);setHeight(0)}} />
   </>
 }
 

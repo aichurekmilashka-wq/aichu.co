@@ -45,15 +45,18 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   touch-action:none;
   user-select:none;
   transform-origin:center bottom;
-  transform:scaleY(.84);
+  transform:scale(var(--depth-scale,1)) scaleY(.84);
   transition:transform .1s ease-out;
 }
+.office-scene .office-slippers, .slipper-shadow { z-index:2; }
+.office-scene .office-slippers.behind-desk, .slipper-shadow.behind-desk { z-index:0; }
 .slipper-shadow {
   position:absolute;
   bottom:var(--floor);
   width:4.7%;
   height:1.9%;
-  transform:translate(5%,42%);
+  transform-origin:center bottom;
+  transform:scale(var(--depth-scale,1)) translate(5%,30%);
   background:radial-gradient(ellipse,#30190c66,transparent 71%);
   pointer-events:none;
 }
@@ -65,26 +68,35 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-scene .office-slippers.is-airborne {
   z-index:3;
   cursor:grabbing;
-  transform:rotate(var(--air-tilt)) scaleY(.95);
+  transform:rotate(var(--air-tilt)) scale(var(--depth-scale,1)) scaleY(.95);
   opacity:1;
   transition:transform .15s ease-out;
 }
 @media (max-width:640px) {
   .office-scene .office-slippers, .slipper-shadow { width:7%; }
-  .office-slippers--left { left:20%; --floor:13.5%; }
-  .office-slippers--right { left:27.5%; --floor:14%; }
+  .office-slippers--left { left:20%; --floor:12%; }
+  .office-slippers--right { left:27.5%; --floor:12.5%; }
 }
 @media (prefers-reduced-motion:reduce) {
   .office-scene .office-slippers, .office-scene .office-slippers.is-airborne { transition:none; }
 }
 
+.rug-plane {
+  position:absolute;
+  left:12.5%;
+  bottom:4%;
+  width:72%;
+  height:25%;
+  container-type:size;
+  pointer-events:none;
+}
 .office-rug {
   position:absolute;
-  left:15%;
-  bottom:6%;
-  width:67%;
-  aspect-ratio:600 / 145;
+  inset:0;
+  transform-origin:50% 100%;
+  transform:perspective(5cqh) rotateX(45deg) scaleY(1.767767);
   pointer-events:none;
+  filter:drop-shadow(0 1px 1px #35170940);
 }
 .office-rug svg { display:block; width:100%; height:100%; overflow:visible; }
 .office-rug button { position:absolute; border:0; background:transparent; padding:0; }
@@ -113,7 +125,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 .office-rug-underneath:disabled { pointer-events:none; }
 .office-rug-underneath img { width:54%; max-width:42px; margin-inline:auto; }
 @media (max-width:640px) {
-  .office-rug { left:7%; bottom:11%; width:83%; }
+  .rug-plane { left:.5%; bottom:8%; width:96%; height:18%; }
   .office-rug-corner { min-height:32px; }
   .office-rug-roll { min-height:26px; }
 }
@@ -131,6 +143,7 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
 
 .office-desk {
   position:absolute;
+  z-index:1;
   left:28%;
   bottom:18%;
   width:41%;
