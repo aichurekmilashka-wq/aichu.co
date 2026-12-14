@@ -394,9 +394,9 @@ html:has(.atelier-page.aichu-light), .atelier-page.aichu-light, .atelier-page.ai
   position:absolute;
   inset:0;
 }
-.office-drawer:nth-child(1) { --y:26%; }
-.office-drawer:nth-child(2) { --y:43%; }
-.office-drawer:nth-child(3) { --y:60%; }
+.office-drawer:nth-of-type(1) { --y:26%; }
+.office-drawer:nth-of-type(2) { --y:43%; }
+.office-drawer:nth-of-type(3) { --y:60%; }
 .office-drawer {
   --face:polygon(30.7% var(--y), 91% calc(var(--y) - 7.3%),91% calc(var(--y) + 7%),30.7% calc(var(--y) + 14.3%));
 }
