@@ -1,3 +1,4 @@
+import { visit } from "./components/Aichu"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { OfficeScene } from "./components/OfficeScene"
 import { initAnalytics, pauseAnalytics, isAnalyticsConfigured, isYandexMetricaConfigured, isGoogleAnalyticsConfigured, trackEvent } from "./analytics"
@@ -14,9 +15,11 @@ export default function App() {
     try { return localStorage.getItem("office-night")==="1" } catch { return false }
   })
   function toggleNight() {
-    setNight(!night)
-    try { localStorage.setItem("office-night",night ? "0" : "1") } catch { /* private browsing */ }
+    setNight(value=>!value)
   }
+  useEffect(()=>{
+    try { localStorage.setItem("office-night",night ? "1" : "0") } catch { /* private browsing */ }
+  },[night])
   // The URL is the source of truth: every language has a permanent, shareable page.
   const language = (window.location.pathname.match(/\/(ru|en|ky)\/?$/)?.[1] || "ru") as "ru" | "en" | "ky"
   const changeLanguage = (next: "ru" | "en" | "ky") => {
@@ -303,7 +306,7 @@ export default function App() {
                         type="button"
                         key={code}
                         lang={code}
-                        onClick={() => { languageMenuRef.current?.removeAttribute("open"); if (code !== language) changeLanguage(code) }}
+                        onClick={() => { languageMenuRef.current?.removeAttribute("open"); if (code !== language) visit(languageMenuRef.current?.querySelector("summary") ?? null,()=>changeLanguage(code)) }}
                         aria-current={language === code ? "true" : undefined}
                         className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-600"
                       >
@@ -313,7 +316,7 @@ export default function App() {
                     ))}
                   </div>
                 </details>
-                <button type="button" className="nimbus-action" onClick={toggleNight}
+                <button type="button" className="nimbus-action" onClick={event=>visit(event.currentTarget,toggleNight)}
                   aria-label={rezText("Тёмный режим","Dark mode","Караңгы режим")} aria-pressed={night}>
                   <ChromeIcon icon={night ? Sun : Moon} />
                 </button>

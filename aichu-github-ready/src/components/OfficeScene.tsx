@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
+import { Aichu, visit } from "./Aichu"
 import "./office-scene.css"
 import { WallNotes } from "./WallNotes"
 import copier from "@/assets/atelier/copier.webp"
@@ -249,7 +250,10 @@ function OfficeChest({labels,handle}:{labels:string[];handle:string}) {
 function OfficeItem({ name, label, lit=false, powered=true }: { powered?:boolean; lit?:boolean; name: "lamp" | "laptop"; label:string }) {
   const [active, setActive] = useState(name === 'laptop' || lit)
   return <button type="button" className={`office-item office-${name}`}
-    aria-label={label} disabled={!powered} aria-pressed={powered && active} onClick={()=>setActive(value=>!value)}>
+    aria-label={label} disabled={!powered} aria-pressed={powered && active} onClick={event=>{
+      const button = event.currentTarget
+      visit(button,()=>{ if (!button.disabled) setActive(value=>!value) })
+    }}>
     {name==="lamp" && <span aria-hidden="true" />}
   </button>
 }
@@ -292,6 +296,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
         if(event.pointerType==="mouse"&&event.target===event.currentTarget) event.preventDefault()
       }}
       onDragStart={event=>event.preventDefault()}>
+      <Aichu label={text("Айчу, оглянись", "Aichu, look around", "Айчу, айланаңды кара")} />
       <h1 id="office-title" className="sr-only">
         {text("Кабинет Айчурек", "Aichurek’s office", "Айчүрөктүн кабинети")}
       </h1>
@@ -329,9 +334,9 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
       </div>
       <div className="studio-printer" data-powered={power && printerPlug} data-open={tray} style={{"--copier":`url("${copier}")`} as CSSProperties}>
         <img src={copier} draggable={false} alt={text("Напольный принтер","Floor-standing printer","Жерге коюлуучу принтер")} />
-        <button type="button" className="copier-lid" aria-expanded={lid} onClick={()=>setLid(!lid)}
+        <button type="button" className="copier-lid" aria-expanded={lid} onClick={e=>visit(e.currentTarget,()=>setLid(value=>!value))}
           aria-label={text("Крышка сканера","Scanner lid","Сканердин капкагы")}><span /></button>
-        <button type="button" className="copier-tray" aria-expanded={tray} onClick={()=>setTray(!tray)}
+        <button type="button" className="copier-tray" aria-expanded={tray} onClick={e=>visit(e.currentTarget,()=>setTray(value=>!value))}
           aria-label={text("Лоток для бумаги","Paper tray","Кагаз салгыч")} />
       </div>
       <span className="studio-books" aria-hidden="true" />
@@ -401,7 +406,7 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
             : "M934 16 C976 17 1007 20 1010 51 C1016 139 1030 165 1017 247 S1054 314 1120 335 Q1184 386 1094 407"}
             stroke="#232427" strokeWidth="3.3" />
         </svg>
-        <button type="button" className="studio-phone" disabled={!power || !phonePlug} onClick={onPhone}
+        <button type="button" className="studio-phone" disabled={!power || !phonePlug} onClick={e=>{ const phone = e.currentTarget; visit(phone,()=>{ if (!phone.disabled) onPhone() }) }}
           aria-label={text("Телефон — способы связи", "Phone — contact options", "Телефон — байланыш жолдору")} />
         <OfficeItem key={String(night)} lit={night} powered={power && lampPlug} name="lamp" label={text("Настольная лампа","Desk lamp","Үстөл чырагы")} />
         <OfficeItem name="laptop" label={text("Крышка ноутбука","Laptop lid","Ноутбуктун капкагы")} />

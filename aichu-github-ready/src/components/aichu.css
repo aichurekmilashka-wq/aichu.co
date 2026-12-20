@@ -1,0 +1,48 @@
+.office-aichu {
+  position:absolute;
+  bottom:17%;
+  left:15%;
+  height:51%;
+  aspect-ratio:.68;
+  transform:translateX(-50%);
+  pointer-events:none;
+
+  z-index:8;
+}
+.office-aichu:not([data-ready]) button,
+.office-aichu:not([data-ready]) canvas,
+.office-scene .office-aichu[data-ready] img { display:none }
+.office-scene .office-aichu img { position:absolute; inset:0; height:100% }
+.office-aichu::before {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:20%;
+  width:60%;
+  height:7%;
+  background:radial-gradient(ellipse,#301e1680,transparent 70%);
+}
+.office-aichu canvas { position:relative; width:100%; height:100% }
+.office-aichu button {
+  position:absolute;
+  inset:5% 29% 5%;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  pointer-events:auto;
+  z-index:1;
+}
+.office-aichu[data-moving] button { pointer-events:none }
+@media (max-width:640px) {
+  .office-aichu { height:35%; bottom:14%; left:14% }
+}
+.office-aichu[data-moving] {
+  position:fixed;
+  bottom:auto;
+  transform-origin:50% 97%;
+}
+.office-aichu[data-climbing]::before { opacity:0 }
+.aichu-night .office-aichu {
+  z-index:10;
+  filter:brightness(.72) saturate(.8);
+}
