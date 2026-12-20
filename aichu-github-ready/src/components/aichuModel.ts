@@ -1,3 +1,4 @@
+import {repairSleeves} from "./repairSleeves"
 import type { Visit } from "./Aichu"
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
@@ -59,6 +60,7 @@ export async function mount(box:HTMLDivElement, signal:AbortSignal) {
   }
   if (signal.aborted) { dispose(); return }
   signal.addEventListener("abort",dispose)
+  repairSleeves(model)
   scene.add(model,new T.HemisphereLight(0xfffaf5,0xf5edeb,1.9))
   for (const [x,y,z,k] of [[2,4,4,1.75],[-2,2,-2,1.85]]) {
     const light = new T.DirectionalLight(0xfff9f4,k)
@@ -88,103 +90,294 @@ export async function mount(box:HTMLDivElement, signal:AbortSignal) {
   },{signal})
   resize()
   box.dataset.ready = ""
-  const queue:Visit[] = []
-  const arm = model.getObjectByName(T.PropertyBinding.sanitizeNodeName("UpperArm.L"))
-  const rest = new T.Quaternion()
-  function perform(visit?:Visit) {
-    // Switching theme remounts the lamp.
-    const target = visit?.target.isConnected ? visit.target :
-      visit?.target.matches(".office-lamp") ? room.querySelector<HTMLElement>(".office-lamp") : null
-    if (visit && target && target!==visit.target) {
-      if (target instanceof HTMLButtonElement) target.click()
-      return
+  const chair=room.querySelector<HTMLElement>(".office-chair")!
+  const queue:Visit[]=[]
+  const {clamp,lerp,smoothstep}=T.MathUtils
+  const ease=(t:number)=>smoothstep(t,0,1)
+  const bone=(name:string)=>model.getObjectByName(name)!
+  const xAxis=new T.Vector3(1,0,0)
+  const head=bone("Head")
+  const spine=bone("Spine")
+  const chest=bone("Chest")
+  const hips=bone("Hips")
+  // Three skips writes for unchanged tracks. Restore the unmodified pose
+  // before requesting another sample, including stationary gestures.
+  const poseBones:T.Object3D[]=[]
+  model.traverse(o=>{ if (o instanceof T.Bone) poseBones.push(o) })
+  const original=poseBones.map(o=>o.quaternion.clone())
+  const originalHips=hips.position.clone()
+  let active:T.AnimationAction|undefined
+  // Sample by distance or gesture progress. Never integrate a correction into
+  // the next pose, even for the held last frame of Sit.
+  function sample(name:string,progress:number,weight=1) {
+    poseBones.forEach((o,i)=>o.quaternion.copy(original[i]))
+    hips.position.copy(originalHips)
+    const action=actions[name]
+    if (action!==active) {
+      active?.stop()
+      active=action
+      action.reset().play()
     }
-    if (visit && (!target || reduced.matches || renderer.getContext().isContextLost())) {
-      visit.apply()
-      if (queue.length) perform(queue.shift())
-      return
-    }
-    const bounds = box.getBoundingClientRect()
-    const item = target?.getBoundingClientRect()
-    const upstairs = !!target?.closest("header")
-    const height = bounds.height
-    const startX = bounds.left+bounds.width/2
-    const startY = bounds.top+height*.97
-    const endX = item ? Math.max(height*.17,
-      item.left+item.width/2-height*(upstairs ? .21 : .23)) : startX
-    const endY = item && upstairs ? item.bottom + height*.97 : startY
-    const travel = item ? Math.min(3.2,Math.hypot(endX-startX,endY-startY)/height*1.35) : 0
-    const gesture = item ? actions.Reach : actions.Look
-    const duration = gesture.getClip().duration
-    let time = 0, last = performance.now(), applied = false
-    let current:T.AnimationAction|undefined
-    if (item) {
-      box.style.height = height+"px"
-      box.style.left = startX+"px"
-      box.style.top = bounds.top+"px"
-      box.dataset.moving = ""
-    }
-    function tick(now:number) {
-      const dt = Math.max(0,(now-last)/1000)
-      time += dt
-      last = now
-      if (visit && !applied && (time >= travel+duration*.48 || reduced.matches)) {
-        applied = true
-        if (upstairs && target && !reduced.matches) {
-          target.animate([
-            {filter:"drop-shadow(0 0 0 transparent)"},
-            {filter:"drop-shadow(0 0 8px #f7a7d6)"},
-            {filter:"drop-shadow(0 0 0 transparent)"}
-          ],{duration:500})
-        }
-        visit.apply()
-      }
-      if (time >= travel*2+duration || reduced.matches) {
-        mixer.stopAllAction()
-        model.rotation.y = idleAngle
-        box.removeAttribute("style")
-        delete box.dataset.moving
-        delete box.dataset.climbing
-        draw()
-        frame = 0
-        if (queue.length) perform(queue.shift())
-        return
-      }
-      const going = time<travel
-      const returning = time>=travel+duration
-      const action = going || returning ? actions.Walk : gesture
-      if (current !== action) {
-        current?.fadeOut(.15)
-        action.reset().fadeIn(.15).play()
-        current = action
-      }
-      if (travel) {
-        const progress = Math.min(time,travel,2*travel+duration-time)/travel
-        const rise = upstairs ? Math.max(0,(progress-.23)/.77) : 0
-        const steps = Math.max(4,Math.round(travel*2.7))
-        const step = rise*steps
-        const climb = (Math.floor(step)+T.MathUtils.smoothstep(step%1,.12,.87))/steps
-        box.toggleAttribute("data-climbing",rise>0)
-        box.style.left = T.MathUtils.lerp(startX,endX,progress)+"px"
-        box.style.top = T.MathUtils.lerp(startY,endY,climb)-height*.97+"px"
-        box.style.transform = "translateX(-50%)"
-        const angle = (endX < startX ? -1 : 1) * (going ? 1.52 : returning ? -1.52 : 1.1)
-        model.rotation.y = T.MathUtils.damp(model.rotation.y,time>2*travel+duration-.2 ? idleAngle : angle,18,dt)
-      }
-      mixer.update(dt)
-      if (arm && item && action===gesture) {
-        rest.copy(arm.quaternion)
-        const axis = new T.Vector3(1,0,0).applyQuaternion(model.quaternion)
-        axis.applyQuaternion(arm.parent!.getWorldQuaternion(new T.Quaternion()).invert())
-        const tilt = upstairs ? 1.38 : target?.matches(".office-laptop") ? .72 : .49
-        arm.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis,-tilt*Math.sin(Math.PI*(time-travel)/duration)**2))
-        draw()
-        arm.quaternion.copy(rest)
-      } else draw()
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
+    action.setEffectiveWeight(weight)
+    action.time=clamp(progress,0,.999999)*action.getClip().duration
+    mixer.update(0)
+    poseBones.forEach((o,i)=>original[i].copy(o.quaternion))
+    originalHips.copy(hips.position)
   }
-  box.addEventListener("click",()=>{ if (!frame && !reduced.matches) perform() },{signal})
-  return (visit:Visit)=>{ if (frame) queue.push(visit); else perform(visit) }
+  function pitch(joint:T.Object3D,angle:number) {
+    const axis=xAxis.clone().applyQuaternion(model.quaternion)
+    axis.applyQuaternion(joint.parent!.getWorldQuaternion(new T.Quaternion()).invert())
+    joint.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis,angle))
+  }
+  function stride(phase:number,weight:number,stairs=false) {
+    sample("Walk",phase%1,weight)
+    const swing=Math.cos(phase*Math.PI*2)*weight
+    for (const [side,sign] of [["L",1],["R",-1]] as const) {
+      const knee=stairs ? Math.max(0,-sign*Math.sin(phase*Math.PI*2))*weight : 0
+      pitch(bone("Thigh"+side),-.074*sign*swing-.43*knee)
+      pitch(bone("Shin"+side),.51*knee)
+      pitch(bone("UpperArm"+side),.095*sign*swing)
+      pitch(bone("Forearm"+side),-.12*weight+.06*sign*swing)
+    }
+    chest.rotateY(.067*swing)
+    head.rotateY(-.05*swing)
+    hips.position.y+=.003*weight*Math.sin(phase*2*Math.PI)**2
+  }
+
+  type Point={x:number,y:number}
+  let seated=false
+  let busy=false
+  const height=()=>box.getBoundingClientRect().height
+  function center(el:Element,fx=.5,fy=.5):Point {
+    const rect=el.getBoundingClientRect(), r=room.getBoundingClientRect()
+    return {x:rect.left+fx*rect.width-r.left,y:rect.top+fy*rect.height-r.top}
+  }
+  const floor=()=>room.clientHeight*(matchMedia("(max-width:640px)").matches ? .86 : .83)-height()*.033
+  function seat() {
+    const cushion=center(chair,.5,.456)
+    return {x:cushion.x,y:cushion.y+height()*.155}
+  }
+  let point=center(box,.5,.967)
+  function place(p:Point) {
+    point=p
+    const fixed=box.hasAttribute("data-climbing")
+    const r=room.getBoundingClientRect()
+    const top=p.y-height()*.967
+    box.style.left=(p.x+(fixed?r.left:0))+"px"
+    box.style.top=(top+(fixed?r.top:0))+"px"
+  }
+  const blocked=()=>reduced.matches || renderer.getContext().isContextLost()
+  function animate(seconds:number,pose:(u:number)=>void):Promise<void> {
+    return new Promise(resolve=>{
+      let start:number|undefined
+      function tick(now:number) {
+        if (signal.aborted) return
+        start??=now
+        const u=blocked()||!seconds?1:Math.min(1,(now-start)/(1000*seconds))
+        pose(u)
+        draw()
+        if (u===1) { frame=0; resolve() }
+        else frame=requestAnimationFrame(tick)
+      }
+      frame=requestAnimationFrame(tick)
+    })
+  }
+  async function walk(to:Point,endAngle:number,behind=false) {
+    const start=point, angle=model.rotation.y, h=height()
+    const d=Math.hypot(to.x-start.x,to.y-start.y)/h
+    const direction=Math.sign(to.x-start.x)||1
+    const steps=Math.max(1,Math.round(d/.185))
+    const turn=Math.min(1,d/.15)
+    const duration=d<.03 ? .22 : Math.max(.38,d/.58+.18)
+    await animate(duration,u=>{
+      // Ease into the first planted foot and slow down only on the last.
+      const edge=Math.min(.25,.13/duration)
+      const t=u<edge ? u*u/(2*edge) : u>1-edge ? 1-edge-(1-u)**2/(2*edge) : u-edge/2
+      const k=t/(1-edge)
+      const weight=ease(u/edge)*ease((1-u)/edge)*Math.min(1,d/.145)
+      const yaw=lerp(angle,direction*1.48,turn*ease(u/(edge+.08)))
+      model.rotation.y=lerp(yaw,endAngle,ease((u-1+edge+.08)/(edge+.08)))
+      stride(.25+steps*k/2,weight)
+      place({x:lerp(start.x,to.x,k),y:lerp(start.y,to.y,ease(k))})
+      if (behind && k>.55) box.dataset.behind=""
+      if (!behind && k>.15) delete box.dataset.behind
+    })
+  }
+  async function climb(to:Point) {
+    const start=point
+    const steps=Math.max(2,Math.round(Math.abs(to.y-start.y)/height()/.125))
+    box.style.height=height()+"px"
+    box.dataset.climbing=""
+    await animate(steps*.32,u=>{
+      const s=u*steps
+      const rise=(Math.floor(s)+smoothstep(s%1,.08,.91))/steps
+      stride(.25+s/2,ease(s*2)*ease((steps-s)*2),true)
+      place({x:lerp(start.x,to.x,u),y:lerp(start.y,to.y,rise)})
+    })
+  }
+
+  // Solve the upper arm and forearm in the plane of the selected object.
+  // Local +Y along each bone points from the joint to its child.
+  function reach(aim:Point,side:number,amount:number) {
+    const h=height()/1.06
+    const high=(point.y-aim.y)/h
+    const bend=1-smoothstep(high,.244,.49)
+    sample("Sit",.92*bend*amount)
+    pitch(spine,amount*(.075+.69*bend))
+    pitch(chest,.16*bend*amount)
+    pitch(head,amount*clamp((.59-high)*.8-.35*bend,-.3,.24))
+    const arm=bone("UpperArm"+(side>0?"R":"L"))
+    const forearm=arm.children[0]
+    const shoulder=arm.getWorldPosition(new T.Vector3())
+    const dx=Math.abs((aim.x-point.x)/h-shoulder.x)
+    const dy=high-shoulder.y-.029*bend
+    const a=forearm.position.length(), b=.181
+    const length=clamp(Math.hypot(dx,dy),.13,a+b-.002)
+    const tilt=Math.atan2(dx,-dy)
+    const elbow=Math.acos(clamp((length*length-a*a-b*b)/(2*a*b),-1,1))
+    const upper=tilt-Math.atan2(b*Math.sin(elbow),a+b*Math.cos(elbow))
+    function aimBone(joint:T.Object3D,angle:number) {
+      const parent=joint.parent!.getWorldQuaternion(new T.Quaternion())
+      const world=parent.clone().multiply(joint.quaternion)
+      const from=new T.Vector3(0,1,0).applyQuaternion(world)
+      const to=new T.Vector3(side*Math.sin(angle),-Math.cos(angle),.05).normalize()
+      const delta=new T.Quaternion().setFromUnitVectors(from,to)
+      const local=parent.invert().multiply(delta).multiply(world)
+      joint.quaternion.slerp(local,amount)
+    }
+    aimBone(arm,upper)
+    aimBone(forearm,upper+elbow)
+    pitch(bone("UpperArm"+(side>0?"L":"R")),amount*(.14+.26*bend))
+  }
+  function contact(target:Element) {
+    if (target.matches(".strip-controls button")) return center(target,.5,.75)
+    if (target.matches(".office-trash-object")) return center(target,.5,.15)
+    if (target.matches(".office-chair")) return center(target,.5,.39)
+    if (target.matches(".office-lamp")) return center(target,.65,.82)
+    if (target.matches(".office-laptop")) return center(target,.19,target.getAttribute("aria-pressed")==="true" ? .15 : .85)
+    if (target.matches(".studio-phone")) return center(target,.46,.29)
+    if (target.matches(".wall-notes")) {
+      const p=center(target,0,0), size=target.clientWidth/(matchMedia("(max-width:640px)").matches?6:3)
+      return {x:p.x+size/2,y:p.y+size/2}
+    }
+    if (target.matches(".note-pad")) return center(target,.5,.86)
+    if (target.matches(".office-drawer button")) {
+      const fraction=parseFloat(getComputedStyle(target).getPropertyValue("--y"))/100
+      return center(target,.5,fraction+.083)
+    }
+    return center(target)
+  }
+  async function interact(task:Visit) {
+    const target=task.target
+    if (!target.isConnected && target.matches(".office-lamp")) {
+      room.querySelector<HTMLButtonElement>(".office-lamp")?.click()
+      return
+    }
+    if (!target.isConnected || blocked()) { task.apply(); return }
+    const aim=contact(target), h=height()
+    const level=(floor()-aim.y)/h
+    const up=level>.95 || !!target.closest("header,.wall-notes")
+    const side=aim.x<point.x ? -1:1
+    const dir=aim.x<.42*h ? -1 : aim.x>room.clientWidth-.42*h ? 1 : side
+    const low=1-smoothstep(level,.28,.49)
+    const dist=h*(up ? .127 : lerp(.248,.154,low)-.074*smoothstep(level,.67,.81))
+    const end={x:aim.x-dir*dist,y:Math.min(room.clientHeight-.044*h,clamp(floor(),aim.y+.223*h,aim.y+.757*h))}
+    const base=up ? {x:end.x-dir*.19*h,y:floor()} : end
+    await walk(base,dir*1.48)
+    if (up) await climb({x:end.x,y:aim.y+h*.819})
+    const duration=low>.4? .62:.41
+    await animate(duration,u=>reach(aim,dir,ease(u)))
+    task.apply()
+    await animate(duration+.09,u=>reach(aim,dir,1-smoothstep(u,.17,1)))
+    if (up) {
+      await climb(base)
+      delete box.dataset.climbing
+      box.style.removeProperty("height")
+      place(base)
+    }
+  }
+
+  function seatAngle() {
+    const span=chair.querySelector("span")!
+    const view=Number(span.dataset.view)
+    box.toggleAttribute("data-back",view>=3)
+    return (view*Math.PI/4 || .10)*(span.classList.contains("reverse")?-1:1)
+  }
+  function sitFrame(progress:number) {
+    model.rotation.y=seatAngle()
+    sample("Sit",progress)
+    const p=seat()
+    // The animation moves the pelvis back while both feet stay planted.
+    p.x+=Math.sin(model.rotation.y)*height()*.142
+    place(p)
+    box.style.setProperty("--foot-opacity",String(1-ease(progress)))
+  }
+  function followChair() {
+    if (!seated || busy) return
+    sitFrame(1)
+    draw()
+  }
+  const chairObserver=new MutationObserver(followChair)
+  chairObserver.observe(chair,{attributes:true,subtree:true})
+  const roomObserver=new ResizeObserver(followChair)
+  roomObserver.observe(room)
+  signal.addEventListener("abort",()=>{chairObserver.disconnect();roomObserver.disconnect()})
+
+  async function run() {
+    busy=true
+    box.dataset.moving=""
+    do {
+      if (seated) {
+        delete box.dataset.seated
+        await animate(.79,u=>sitFrame(1-u))
+        seated=false
+        delete box.dataset.back
+      }
+      while (queue.length) await interact(queue.shift()!)
+      if (blocked()) break
+      const p=seat(), yaw=seatAngle()
+      p.x+=Math.sin(yaw)*height()*.142
+      await walk(p,yaw,true)
+      await animate(.97,sitFrame)
+      seated=true
+      box.dataset.seated=""
+    } while (queue.length)
+    delete box.dataset.moving
+    if (blocked()) {
+      seated=false
+      delete box.dataset.behind
+      delete box.dataset.seated
+      delete box.dataset.back
+      box.removeAttribute("style")
+      point=center(box,.5,.967)
+      model.rotation.y=idleAngle
+      sample("Look",0)
+      draw()
+    }
+    busy=false
+  }
+  box.addEventListener("click",async()=>{
+    if (busy || blocked()) return
+    if (!seated) point=center(box,.5,.967)
+    busy=true
+    const yaw=model.rotation.y
+    await animate(1.65,u=>{
+      if (seated) {
+        sitFrame(1)
+        head.rotateY(.46*Math.sin(u*2*Math.PI)*Math.sin(Math.PI*u))
+      } else {
+        sample("Look",u)
+        model.rotation.y=yaw
+      }
+    })
+    busy=false
+    if (queue.length) void run()
+  },{signal})
+  return (task:Visit)=>{
+    queue.push(task)
+    if (!busy) {
+      if (!seated) point=center(box,.5,.967)
+      void run()
+    }
+  }
 }

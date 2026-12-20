@@ -146,7 +146,10 @@ function OfficeSlipper({ side, src, alt, initialLeft, onDeposit }:SlipperProps) 
       style={{...placement,bottom:`calc(var(--floor) + ${height}%)`}}
       onPointerDown={grabSlipper} onPointerMove={moveSlipper}
       onPointerUp={releaseSlipper} onLostPointerCapture={releaseSlipper}
-      onDoubleClick={()=>{cancelAnimationFrame(frame.current);setLeft(undefined);setDepth(undefined);setHeight(0)}} />
+      onDoubleClick={e=>visit(e.currentTarget,()=>{
+        cancelAnimationFrame(frame.current)
+        setLeft(undefined);setDepth(undefined);setHeight(0)
+      })} />
   </>
 }
 
@@ -220,7 +223,13 @@ function OfficeChair({label}:{label:string}) {
         move(d.start+100*dx/d.distance)
       }}
       onLostPointerCapture={event=>{if(drag.current?.id===event.pointerId) drag.current=null}}
-      onClick={event=>{if(!moved.current || event.detail===0) setView(v=>(v+1)%8)}}
+      onClick={event=>{
+        if(moved.current && event.detail!==0) return
+        const turn=()=>setView(v=>(v+1)%8)
+        const button=event.currentTarget
+        if(button.closest(".office-scene")?.querySelector(".office-aichu[data-seated]")) turn()
+        else visit(button,turn)
+      }}
       onKeyDown={event=>{
         if(event.key==="ArrowLeft" || event.key==="ArrowRight"){
           event.preventDefault()
@@ -237,11 +246,11 @@ function OfficeChest({labels,handle}:{labels:string[];handle:string}) {
   const [open,setOpen] = useState<number | null>(null)
   return <div className="office-chest" data-out={out}>
     <button type="button" className="chest-top" aria-label={handle} aria-pressed={out}
-      onClick={()=>{setOpen(null);setOut(value=>!value)}} />
+      onClick={e=>visit(e.currentTarget,()=>{setOpen(null);setOut(value=>!value)})} />
     {labels.map((label,index)=>
       <div key={index} className="office-drawer">
         <button type="button" aria-label={label} aria-expanded={open===index}
-          onClick={()=>setOpen(current=>current===index ? null : index)} />
+          onClick={e=>visit(e.currentTarget,()=>setOpen(current=>current===index ? null : index))} />
       </div>
     )}
   </div>
@@ -382,13 +391,13 @@ export function OfficeScene({ text, night, onPhone }: { onPhone: () => void; nig
           </g>
         </svg>
         <div className="strip-controls">
-          <button type="button" aria-pressed={phonePlug} onClick={()=>setPhonePlug(v=>!v)}
+          <button type="button" aria-pressed={phonePlug} onClick={e=>visit(e.currentTarget,()=>setPhonePlug(v=>!v))}
             aria-label={text("Вилка телефона","Phone plug","Телефондун сайгычы")} />
-          <button type="button" aria-pressed={lampPlug} onClick={()=>setLampPlug(v=>!v)}
+          <button type="button" aria-pressed={lampPlug} onClick={e=>visit(e.currentTarget,()=>setLampPlug(v=>!v))}
             aria-label={text("Вилка лампы","Lamp plug","Чырактын сайгычы")} />
-          <button type="button" aria-pressed={printerPlug} onClick={()=>setPrinterPlug(v=>!v)}
+          <button type="button" aria-pressed={printerPlug} onClick={e=>visit(e.currentTarget,()=>setPrinterPlug(v=>!v))}
             aria-label={text("Вилка принтера","Printer plug","Принтердин сайгычы")} />
-          <button type="button" aria-pressed={power} onClick={()=>setPower(v=>!v)}
+          <button type="button" aria-pressed={power} onClick={e=>visit(e.currentTarget,()=>setPower(v=>!v))}
             aria-label={text("Питание тройника","Power strip switch","Узарткычтын өчүргүчү")} />
         </div>
         <OfficeChest handle={text("Выдвинуть тумбу","Pull pedestal forward","Комодду жылдыруу")} labels={[

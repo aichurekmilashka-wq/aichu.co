@@ -1,3 +1,4 @@
+import { visit } from "./Aichu"
 import { useEffect, useRef, useState } from "react"
 import "./wall-notes.css"
 
@@ -5,6 +6,7 @@ type Note = { id:string; message:string }
 const endpoint="https://kbnhwitwttcemvysbeco.supabase.co/functions/v1/wall-notes"
 
 export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string}) {
+  const wall=useRef<HTMLDivElement>(null)
   const dialog=useRef<HTMLDialogElement>(null)
   const [notes,setNotes]=useState<Note[]|null>(null)
   const [draft,setDraft]=useState("")
@@ -43,7 +45,7 @@ export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string
       if(!response.ok)throw Error()
       const note:Note=await response.json()
       if(!note.id||typeof note.message!=="string")throw Error()
-      setNotes(old=>[note,...(old||[]).filter(n=>n.id!==note.id)].slice(0,6))
+      visit(wall.current,()=>setNotes(old=>[note,...(old||[]).filter(n=>n.id!==note.id)].slice(0,6)))
       setDraft("")
       dialog.current?.close()
     } catch {setError(t("Не опубликовано. Проверь текст и попробуй ещё раз.","Not posted. Check the message and retry.","Жарыяланган жок. Кайра аракет кыл."))}
@@ -51,7 +53,7 @@ export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string
   }
   if(!notes)return null
   return <>
-    <button className="note-pad" type="button" aria-label={label} title={label} onClick={()=>open(null)}>
+    <button className="note-pad" type="button" aria-label={label} title={label} onClick={e=>visit(e.currentTarget,()=>open(null))}>
       <svg viewBox="0 0 160 52" aria-hidden="true">
         <defs>
           <linearGradient id="pad-paper" x2=".24" y2="1">
@@ -78,8 +80,8 @@ export function WallNotes({text:t}:{text:(ru:string,en:string,ky:string)=>string
         </g>
       </svg>
     </button>
-    <div className="wall-notes">
-      {notes.map(note=><button type="button" key={note.id} dir="auto" onClick={()=>open(note)}>{note.message}</button>)}
+    <div ref={wall} className="wall-notes">
+      {notes.map(note=><button type="button" key={note.id} dir="auto" onClick={e=>visit(e.currentTarget,()=>open(note))}>{note.message}</button>)}
     </div>
     <dialog className="note-sheet" ref={dialog} aria-label={label} onCancel={e=>{if(busy)e.preventDefault()}}>
       <button className="note-close" type="button" disabled={busy} aria-label={t("Закрыть","Close","Жабуу")} onClick={()=>dialog.current?.close()}>×</button>

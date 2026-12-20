@@ -1,3 +1,4 @@
+import { visit } from "./Aichu"
 import dust from "@/assets/atelier/office-rug-dust.webp"
 import wrapper from "@/assets/atelier/litter-wrapper.webp"
 import yogurt from "@/assets/atelier/litter-yogurt.webp"
@@ -251,7 +252,7 @@ export default function OfficeTrash({text,ref,onSlipperEjected,isUnderRug,onPape
     {w.papers.map((p,i)=>!p.inside && !(i===paperIndex&&w.paperHidden) && <ellipse key={i} className="office-litter-shadow"
       cx={p.x} cy={w.floor} rx={p.size*.85} ry={p.size*.22} fill={`url(#${id}shadow)`}
       opacity={clamp(1-(w.floor-p.y-litterExtent(p,i))/(45*s),0,1)} pointerEvents="none"/>)}
-    <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={reset} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reset()}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${binScale})`}>
+    <g className="office-trash-object" role="button" tabIndex={0} aria-label={text("Урна. Перетащите, чтобы бросить. Двойной щелчок — вернуть на место.","Wastebasket. Drag and drop. Double-click to reset.","Таштанды челек. Сүйрөп таштаңыз. Эки жолу басып кайтарыңыз.")} onPointerDown={e=>down(e,-1)} onDoubleClick={e=>visit(e.currentTarget,reset)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();visit(e.currentTarget,reset)}}} transform={`translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${binScale})`}>
       <path d="M-26 -29A26 8 0 0 1 26 -29L20 30Q0 41 -20 30Z" fill="#fff" fillOpacity=".001" className="office-trash-hit"/>
       <image href={binPhoto} x="-26.5" y="-37" width="53" height="74" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
       <g clipPath={`url(#${id}contents)`} pointerEvents="none">

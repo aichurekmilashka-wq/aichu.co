@@ -6,7 +6,6 @@
   aspect-ratio:.68;
   transform:translateX(-50%);
   pointer-events:none;
-
   z-index:8;
 }
 .office-aichu:not([data-ready]) button,
@@ -17,6 +16,7 @@
   content:"";
   position:absolute;
   bottom:0;
+  opacity:var(--foot-opacity,1);
   left:20%;
   width:60%;
   height:7%;
@@ -36,8 +36,7 @@
 @media (max-width:640px) {
   .office-aichu { height:35%; bottom:14%; left:14% }
 }
-.office-aichu[data-moving] {
-  position:fixed;
+.office-aichu[data-moving], .office-aichu[data-seated] {
   bottom:auto;
   transform-origin:50% 97%;
 }
@@ -46,3 +45,14 @@
   z-index:10;
   filter:brightness(.72) saturate(.8);
 }
+
+/* Only the chair and the sitter go behind the desktop. */
+.office-scene:has(.office-aichu[data-behind]) .office-desk { z-index:auto }
+.office-scene:has(.office-aichu[data-behind]) .chair-track { z-index:2 }
+.office-scene .office-aichu[data-behind] { z-index:3 }
+.office-scene .office-aichu[data-behind][data-back] { z-index:1 }
+.office-scene:has(.office-aichu[data-behind]) .office-desk :is(.studio-table,.studio-wire,.studio-phone,.office-item,.office-chest) { z-index:4 }
+.office-scene:has(.office-aichu[data-behind]) .note-pad { z-index:5 }
+.office-aichu[data-seated] button { inset:23% 32% 53% }
+.office-aichu[data-climbing] { position:fixed }
+.aichu-night .office-aichu[data-behind] { filter:brightness(1.18) }

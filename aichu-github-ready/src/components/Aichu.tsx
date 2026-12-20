@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react"
 import portrait from "@/assets/atelier/aichu-portrait.png"
 import "./aichu.css"
 
-export type Visit = {target:HTMLElement, apply:()=>void}
+export type Visit = {target:Element, apply:()=>void}
 let enqueue: ((request:Visit)=>void) | undefined
-export function visit(target:HTMLElement|null, apply:()=>void) {
+export function visit(target:Element|null, apply:()=>void) {
   if (!target || !enqueue || matchMedia("(prefers-reduced-motion: reduce)").matches) apply()
   else enqueue({target,apply})
 }
@@ -20,7 +20,7 @@ export function Aichu({label}: {label:string}) {
       enqueue = undefined
       pending.splice(0).forEach(task=>task.apply())
     }
-    const timeout = setTimeout(fallback,3500)
+    const timeout = setTimeout(fallback,15000)
     import("./aichuModel").then(({mount})=>controller.signal.aborted ? undefined : mount(element,controller.signal))
       .then(run=>{
         if (!run || controller.signal.aborted) return

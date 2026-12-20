@@ -1,3 +1,4 @@
+import { visit } from "./Aichu"
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type Ref } from "react"
 import rug from "@/assets/atelier/office-rug.webp"
 import backing from "@/assets/atelier/office-rug-backing.webp"
@@ -166,7 +167,9 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
     const rolling=current.kind==="roll"
     const amount=rolling?roll:lift
     const next=event.type!=="pointerup"?current.amount:current.moved?Number(amount>.36):Number(current.amount<.65)
-    settle(rolling?setRoll:setLift,amount,next)
+    const finish=()=>settle(rolling?setRoll:setLift,amount,next)
+    if(event.type==="pointerup" && !current.moved) visit(event.currentTarget,finish)
+    else finish()
   }
 
   function toggleCorner(index:number) {
@@ -282,19 +285,19 @@ export default function OfficeRug({text,hasPaper,dropZone,onRetrieve,collectedDu
       aria-expanded={index===corner&&open}
       aria-label={cornerLabels[index]}
       onPointerDown={event=>start(event,index)} {...bindings}
-      onClick={event=>{if(event.detail===0) toggleCorner(index)}}/>)}
+      onClick={event=>{if(event.detail===0) visit(event.currentTarget,()=>toggleCorner(index))}}/>)}
     <button type="button" className="office-rug-roll" style={positionAt({x:300,y:roll>0?rollCenter:rollEdge-9})}
       aria-pressed={roll>.65}
       aria-label={roll>.65?text("Развернуть ковёр","Unroll the rug","Килемди жаюу"):text("Свернуть ковёр","Roll up the rug","Килемди түрүү")}
       onPointerDown={event=>start(event,"roll")} {...bindings}
-      onClick={event=>{if(event.detail===0){setLift(0);settle(setRoll,roll,Number(roll<.65))}}}/>
+      onClick={event=>{if(event.detail===0) visit(event.currentTarget,()=>{setLift(0);settle(setRoll,roll,Number(roll<.65))})}}/>
     {open&&!hasPaper && <button className="office-rug-underneath" type="button" ref={dropZone} disabled
       style={positionAt(dropPoint)} aria-hidden="true"/>}
     {paperVisible && <button className="office-rug-underneath" type="button" style={positionAt(paperSpot)}
       aria-label={text("Достать бумагу из-под ковра","Retrieve the paper from under the rug","Килемдин астындагы кагазды алуу")}
       onClick={event=>{
         const rect=event.currentTarget.getBoundingClientRect()
-        onRetrieve(rect.left+rect.width/2,rect.top+rect.height/2)
+        visit(event.currentTarget,()=>onRetrieve(rect.left+rect.width/2,rect.top+rect.height/2))
       }}><img src={paper} alt="" draggable={false}/></button>}
   </div></div>
 }
