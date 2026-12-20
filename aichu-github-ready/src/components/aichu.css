@@ -1,7 +1,7 @@
 .office-aichu {
   position:absolute;
-  bottom:17%;
-  left:15%;
+  top:17%;
+  left:51%;
   height:51%;
   aspect-ratio:.68;
   transform:translateX(-50%);
@@ -34,13 +34,12 @@
 }
 .office-aichu[data-moving] button { pointer-events:none }
 @media (max-width:640px) {
-  .office-aichu { height:35%; bottom:14%; left:14% }
+  .office-aichu { height:35%; top:34%; left:53% }
 }
 .office-aichu[data-moving], .office-aichu[data-seated] {
-  bottom:auto;
   transform-origin:50% 97%;
 }
-.office-aichu[data-climbing]::before { opacity:0 }
+.office-aichu[data-seated]::before, .office-aichu[data-climbing]::before { opacity:0 }
 .aichu-night .office-aichu {
   z-index:10;
   filter:brightness(.72) saturate(.8);
@@ -56,3 +55,5 @@
 .office-aichu[data-seated] button { inset:23% 32% 53% }
 .office-aichu[data-climbing] { position:fixed }
 .aichu-night .office-aichu[data-behind] { filter:brightness(1.18) }
+/* Floor objects in front of the desk occlude the feet on the side aisles. */
+.office-scene .office-aichu[data-moving]:not([data-behind],[data-climbing]) { z-index:2 }

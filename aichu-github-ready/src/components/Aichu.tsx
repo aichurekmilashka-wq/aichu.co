@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react"
-import portrait from "@/assets/atelier/aichu-portrait.png"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import portrait from "@/assets/atelier/aichu-seated.webp"
+import { seatPosition } from "./seatPosition"
 import "./aichu.css"
 
 export type Visit = {target:Element, apply:()=>void}
@@ -11,6 +12,23 @@ export function visit(target:Element|null, apply:()=>void) {
 
 export function Aichu({label}: {label:string}) {
   const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const element=box.current!
+    const room=element.closest<HTMLElement>(".office-scene")!
+    const chair=room.querySelector<HTMLElement>(".office-chair")!
+    const align=()=>{
+      if (element.hasAttribute("data-ready")) return
+      const p=seatPosition(element,room,chair,.10)
+      element.style.left=p.x+"px"
+      element.style.top=p.y-element.getBoundingClientRect().height*.967+"px"
+    }
+    align()
+    const size=new ResizeObserver(align)
+    const motion=new MutationObserver(align)
+    size.observe(room)
+    motion.observe(chair,{attributes:true})
+    return ()=>{size.disconnect();motion.disconnect()}
+  },[])
   useEffect(()=>{
     const element = box.current!
     const controller = new AbortController()
@@ -39,7 +57,7 @@ export function Aichu({label}: {label:string}) {
       enqueue = undefined
     }
   },[])
-  return <div ref={box} className="office-aichu">
+  return <div ref={box} className="office-aichu" data-behind="" data-seated="">
     <img src={portrait} width="1088" height="1600" alt="Aichu" draggable={false} fetchPriority="high" />
     <button type="button" aria-label={label} />
   </div>
